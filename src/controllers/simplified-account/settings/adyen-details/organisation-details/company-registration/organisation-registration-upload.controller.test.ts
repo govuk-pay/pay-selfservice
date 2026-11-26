@@ -122,7 +122,7 @@ describe('Controller: settings/adyen-details/organisation-details/company-regist
   describe('post', () => {
     const UPDATED_SESSION = new OrganisationDetailsSession({
       ...VALID_SESSION,
-      companyRegistrationNumber: '01234567',
+      companyRegistrationNumber: '00000000',
     })
     describe('when uploading a valid file', () => {
       beforeEach(() => {
@@ -132,10 +132,9 @@ describe('Controller: settings/adyen-details/organisation-details/company-regist
             mimetype: 'image/jpeg',
             buffer: 'completed form',
           },
-          body: { companyRegistrationNumber: '01234567' },
           session: {
             pageData: {
-              organisationDetails: UPDATED_SESSION,
+              organisationDetails: VALID_SESSION,
             },
           },
         })
