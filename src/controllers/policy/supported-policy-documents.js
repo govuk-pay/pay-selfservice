@@ -63,6 +63,10 @@ const supportedPolicyDocuments = [
     title: 'Api changes',
     template: 'settings/switch-psp/switch-to-adyen/api-changes',
   },
+  }
+    key: 'public-sector-entity-confirmation',
+    title: 'GOV.UK Pay public sector entity confirmation',
+  },
 ]
 
 const supportedPolicyDocumentsKeyIndex = supportedPolicyDocuments.reduce((index, policyDocument) => {
