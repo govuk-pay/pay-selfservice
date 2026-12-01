@@ -1,5 +1,7 @@
 import { body, ValidationChain } from 'express-validator'
 import { postcodeRegex } from '@utils/validation/postcode-validation'
+import { isValidUrl } from '@utils/validation/server-side-form-validations'
+import { invalidTelephoneNumber } from '@utils/telephone-number-utils'
 
 const ORGANISATION_NAME_MIN_LENGTH = 3
 const ORGANISATION_NAME_MAX_LENGTH = 100
@@ -122,6 +124,24 @@ const adyenOrganisationDetailsSchema = {
       .isEmail()
       .withMessage('Enter an email address in the correct format'),
   },
+  telephoneNumber: {
+    validate: body('telephoneNumber')
+      .trim()
+      .notEmpty()
+      .withMessage('Enter a telephone number')
+      .bail()
+      .custom((telephoneNumber: string) => !invalidTelephoneNumber(telephoneNumber))
+      .withMessage('Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'),
+  },
+  website: {
+    validate: body('website')
+      .trim()
+      .notEmpty()
+      .withMessage('Enter a website address')
+      .bail()
+      .custom(isValidUrl)
+      .withMessage('Enter a valid website address'),
+  },
 }
 
 const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
@@ -131,6 +151,8 @@ const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   adyenOrganisationDetailsSchema.organisationAddress.city.validate,
   adyenOrganisationDetailsSchema.organisationAddress.country.validate,
   adyenOrganisationDetailsSchema.organisationAddress.postcode.validate,
+  adyenOrganisationDetailsSchema.telephoneNumber.validate,
+  adyenOrganisationDetailsSchema.website.validate,
   adyenOrganisationDetailsSchema.email.validate,
 ]
 

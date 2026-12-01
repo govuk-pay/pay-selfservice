@@ -366,6 +366,8 @@ const organisationDetailsFormFill = () => {
     { field: '#address-line1', message: 'Enter address line 1' },
     { field: '#address-city', message: 'Enter a town or city' },
     { field: '#address-postcode', message: 'Enter a postcode' },
+    { field: '#telephone-number', message: 'Enter a telephone number' },
+    { field: '#website', message: 'Enter a website address' },
     { field: '#email', message: 'Enter an email address' },
   ]
   cy.get('#organisation-details-submit').click()

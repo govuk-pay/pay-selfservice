@@ -112,8 +112,8 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
       addressCity: 'swansea',
       addressPostcode: 'T3 5TT',
       addressCountry: 'GB',
-      telephoneNumber: '0161677677',
-      website: 'www.bbc.co.uk',
+      telephoneNumber: '0161 496 0123',
+      website: 'https://www.bbc.co.uk',
       email: 'test@example.com',
     }
 
@@ -169,6 +169,8 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
           { text: 'Enter a town or city', href: '#address-city' },
           { text: 'Select a country', href: '#address-country' },
           { text: 'Enter a postcode', href: '#address-postcode' },
+          { text: 'Enter a telephone number', href: '#telephone-number' },
+          { text: 'Enter a website address', href: '#website' },
           { text: 'Enter an email address', href: '#email' },
         ])
       })
