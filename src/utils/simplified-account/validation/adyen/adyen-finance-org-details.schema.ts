@@ -31,7 +31,9 @@ const datePart = (field: keyof FinanceDateBody, part: string) =>
   body(field).if(notAllDateFieldsBlank).trim().notEmpty().withMessage(`Date must include a ${part}`).bail()
 
 const financeDay = {
-  validate: datePart('financeDay', 'day').isInt({ min: 1, max: 31 }).withMessage('Day must be a number between 1 and 31'),
+  validate: datePart('financeDay', 'day')
+    .isInt({ min: 1, max: 31 })
+    .withMessage('Day must be a number between 1 and 31'),
 }
 
 const financeMonth = {
