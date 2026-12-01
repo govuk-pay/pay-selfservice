@@ -63,8 +63,6 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
   const switchingCredentialId = account.getSwitchingCredential().externalId
   const existingSession = OrganisationDetailsSession.extract(req)
 
-
-
   const validations = [
     check(GOV_ENTITY_DOC_FORM_FIELD_NAME).custom(() => {
       if (!file) {
