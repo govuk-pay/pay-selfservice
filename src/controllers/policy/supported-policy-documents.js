@@ -53,6 +53,16 @@ const supportedPolicyDocuments = [
     title: 'Agreement: Schedule 7 (Adyen)',
     template: 'policy/document/v2/agreement-schedule-7-adyen',
   },
+  {
+    key: 'adyen-transactions-sample-2026',
+    title: 'Adyen transactions sample',
+    template: 'settings/switch-psp/switch-to-adyen/adyen-transactions-sample',
+  },
+  {
+    key: 'api-changes-2026',
+    title: 'Api changes',
+    template: 'settings/switch-psp/switch-to-adyen/api-changes',
+  },
 ]
 
 const supportedPolicyDocumentsKeyIndex = supportedPolicyDocuments.reduce((index, policyDocument) => {

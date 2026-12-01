@@ -825,6 +825,22 @@ simplifiedAccount.get(
   serviceSettingsController.switchPsp.switchToAdyen.adyenFees.get
 )
 simplifiedAccount.get(
+  paths.simplifiedAccount.settings.switchPsp.switchToAdyen.adyenTransactionsSample,
+  experimentalFeature(Features.PROVIDER_CHANGE_TO_ADYEN_LINK),
+  enforceLiveAccountOnly,
+  enforcePaymentProviderType(STRIPE),
+  permission('stripe-account-details:update'),
+  serviceSettingsController.switchPsp.switchToAdyen.adyenTransactionsSample.get
+)
+simplifiedAccount.get(
+  paths.simplifiedAccount.settings.switchPsp.switchToAdyen.apiChanges,
+  experimentalFeature(Features.PROVIDER_CHANGE_TO_ADYEN_LINK),
+  enforceLiveAccountOnly,
+  enforcePaymentProviderType(STRIPE),
+  permission('stripe-account-details:update'),
+  serviceSettingsController.switchPsp.switchToAdyen.apiChanges.get
+)
+simplifiedAccount.get(
   paths.simplifiedAccount.settings.switchPsp.switchToWorldpay.index,
   restrictToSwitchingAccount(WORLDPAY),
   permission('gateway-credentials:update'),
