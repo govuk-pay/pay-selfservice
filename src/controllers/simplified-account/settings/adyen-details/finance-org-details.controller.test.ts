@@ -161,5 +161,81 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
         )
       })
     })
+
+    context('with an empty form', () => {
+      beforeEach(async () => {
+        nextRequest({ body: {} })
+        await call('post')
+      })
+
+      it('should not update the finance org details, complete the task or redirect', () => {
+        sinon.assert.notCalled(updateFinanceOrgDetails)
+        sinon.assert.notCalled(markTaskAsComplete)
+        sinon.assert.notCalled(res.redirect)
+      })
+
+      it('should show the page with an error for every field', () => {
+        mockResponse.should.have.been.calledOnce
+        mockResponse.should.have.been.calledWith(
+          sinon.match.any,
+          sinon.match.any,
+          'simplified-account/settings/adyen-details/finance-org-details'
+        )
+        sinon.assert.match(mockResponse.firstCall.lastArg, {
+          errors: {
+            summary: [
+              { text: 'Select your operating budget', href: '#annual-turnover' },
+              { text: 'Enter the date these figures relate to', href: '#finance-day' },
+              { text: 'Select how many people worked for your organisation', href: '#employee-count' },
+            ],
+            formErrors: {
+              annualTurnover: 'Select your operating budget',
+              financeDate: 'Enter the date these figures relate to',
+              employeeCount: 'Select how many people worked for your organisation',
+            },
+          },
+          backLink: formatServiceAndAccountPathsFor(
+            paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+            SERVICE_EXTERNAL_ID,
+            SERVICE_TYPE
+          ),
+        })
+      })
+    })
+
+    context('with an invalid date', () => {
+      beforeEach(async () => {
+        nextRequest({
+          body: {
+            annualTurnover: '500000',
+            employeeCount: '125',
+            financeDay: '31',
+            financeMonth: '02',
+            financeYear: '2012',
+          },
+        })
+        await call('post')
+      })
+
+      it('should not update the finance org details', () => {
+        sinon.assert.notCalled(updateFinanceOrgDetails)
+      })
+
+      it('should render the template with the error and the submitted values', () => {
+        sinon.assert.match(mockResponse.firstCall.lastArg, {
+          errors: {
+            summary: [{ text: 'Date must be a real date', href: '#finance-day' }],
+            formErrors: { financeDate: 'Date must be a real date' },
+          },
+          annualTurnover: '500000',
+          employeeCount: '125',
+          financeDate: {
+            financeDay: '31',
+            financeMonth: '02',
+            financeYear: '2012',
+          },
+        })
+      })
+    })
   })
 })
