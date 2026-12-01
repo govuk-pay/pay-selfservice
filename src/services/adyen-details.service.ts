@@ -123,9 +123,6 @@ const createOrganisation = async (
   switchingCredentialId: string,
   userExternalId: string
 ) => {
-  if (!service.merchantDetails?.url) {
-    throw new InvalidConfigurationError(`No URL set in merchant details [service_external_id: ${service.externalId}]`)
-  }
   if (!session.governmentActivity) {
     throw new InvalidConfigurationError(
       `No government activity set in session [service_external_id: ${service.externalId}]`
