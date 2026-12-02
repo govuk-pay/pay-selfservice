@@ -9,14 +9,20 @@ interface Params extends ServiceRequestParams {
 
 async function get(req: ServiceRequest<never, Params>, res: ServiceResponse) {
   const credential = req.account.getCurrentCredential()
-  if (!credential?.credentials.legalEntityId) {
+  const legalEntityId = credential?.credentials.legalEntityId
+  const isProviderSwitchEnabled = req.account.providerSwitchEnabled
+
+  if (isProviderSwitchEnabled && !legalEntityId) {
     throw new Error('Account not fully configured')
   }
-  const organisationDetailsSummary = await getOrganisationDetailsSummary(credential.credentials.legalEntityId)
+
+  const organisationDetailsSummary = isProviderSwitchEnabled
+    ? await getOrganisationDetailsSummary(legalEntityId!)
+    : {}
 
   return response(req, res, 'simplified-account/settings/adyen-details/adyen-details', {
     organisationDetailsSummary,
-    messages: res.locals.flash?.messages ?? [],
+    isOnboarding: !isProviderSwitchEnabled,
   })
 }
 
