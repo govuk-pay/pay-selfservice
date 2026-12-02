@@ -203,7 +203,7 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
       })
     })
 
-    context('with an invalid date', () => {
+    context('with an invalid day', () => {
       beforeEach(async () => {
         nextRequest({
           body: {
