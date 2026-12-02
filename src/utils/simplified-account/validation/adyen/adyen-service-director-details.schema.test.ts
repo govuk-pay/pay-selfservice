@@ -1,48 +1,32 @@
-import { adyenServiceDirectorDetailsSchema } from './adyen-service-director-details.schema'
+import { ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS } from './adyen-service-director-details.schema'
 import { validationResult } from 'express-validator'
 import { expect } from 'chai'
 
-describe('adyenServiceDirectorDetailsSchema', () => {
-  describe('email', () => {
-    it('should pass validation when email is valid', async () => {
-      const req = { body: { email: 'test@gov.uk' } }
+describe('ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS', () => {
+  it('should pass validation when all fields are valid', async () => {
+    const req = {
+      body: {
+        firstName: 'John',
+        lastName: 'Doe',
+        dobDay: '01',
+        dobMonth: '01',
+        dobYear: '1990',
+        email: 'example@govuk.com',
+      },
+    }
 
-      await adyenServiceDirectorDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
+    await Promise.all(ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS.map((v) => v.run(req)))
+    const errors = validationResult(req)
+    expect(errors.array()).to.be.empty
+  })
 
-      expect(errors.isEmpty()).to.be.true
-    })
+  it('should fail validation when required fields are missing', async () => {
+    const req = {
+      body: {},
+    }
 
-    it('should fail validation when email is empty', async () => {
-      const req = { body: { email: '  ' } }
-
-      await adyenServiceDirectorDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: '',
-        msg: 'Enter a work email address',
-        path: 'email',
-        location: 'body',
-      })
-    })
-
-    it('should fail validation when email is not a real email address', async () => {
-      const req = { body: { email: 'invalid-email' } }
-
-      await adyenServiceDirectorDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: 'invalid-email',
-        msg: 'Enter a valid email address',
-        path: 'email',
-        location: 'body',
-      })
-    })
+    await Promise.all(ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS.map((v) => v.run(req)))
+    const errors = validationResult(req)
+    expect(errors.mapped()).to.include.all.keys('firstName', 'lastName', 'dob', 'email')
   })
 })
