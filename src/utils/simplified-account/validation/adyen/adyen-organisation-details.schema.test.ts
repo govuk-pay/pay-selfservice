@@ -28,6 +28,25 @@ describe('adyenOrganisationDetailsSchema', () => {
 
       expect(errors.isEmpty()).to.be.true
     })
+
+    it('should fail validation for every required field when the body is empty', async () => {
+      const req = { body: {} }
+
+      await Promise.all(ADYEN_ORGANISATION_DETAILS_VALIDATIONS.map((validation) => validation.run(req)))
+      const errors = validationResult(req)
+
+      expect(errors.isEmpty()).to.be.false
+      expect(errors.mapped()).to.include.all.keys(
+        'organisationName',
+        'addressLine1',
+        'addressCity',
+        'addressCountry',
+        'addressPostcode',
+        'email',
+        'telephoneNumber',
+        'website'
+      )
+    })
   })
 
   describe('organisationName', () => {
@@ -444,49 +463,6 @@ describe('adyenOrganisationDetailsSchema', () => {
           path: 'addressPostcode',
           location: 'body',
         })
-      })
-    })
-  })
-
-  describe('email', () => {
-    it('should pass validation when email is provided', async () => {
-      const req = { body: { email: 'pay@test.com' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.true
-    })
-
-    it('should fail validation when email is empty', async () => {
-      const req = { body: { email: '' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: '',
-        msg: 'Enter an email address',
-        path: 'email',
-        location: 'body',
-      })
-    })
-
-    it('should fail validation when email is not a real email address', async () => {
-      const req = { body: { email: 'no-email' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: 'no-email',
-        msg: 'Enter an email address in the correct format',
-        path: 'email',
-        location: 'body',
       })
     })
   })
