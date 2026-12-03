@@ -99,14 +99,33 @@ describe(`Organisation's finance details`, () => {
     cy.get('.govuk-back-link').should('have.attr', 'href', TASK_LIST_PATH)
 
     cy.log('should display inputs for finance details')
-    cy.get('#how-many-people-in-organisation').should('exist')
-    cy.get('#what-is-your-operating-budget').should('exist')
-    cy.get('#what-date-figures-relate-to').should('exist')
+    cy.get('#employee-count').should('exist')
+    cy.get('#annual-turnover').should('exist')
+    cy.get('#finance-date').should('exist')
 
-    cy.log('should redirect to the task list when continue is pressed')
+    cy.log('should redirect to the task list when valid details are submitted')
+    cy.get('#annual-turnover').check()
+    cy.get('#finance-day').type('12')
+    cy.get('#finance-month').type('06')
+    cy.get('#finance-year').type('2012')
+    cy.get('#employee-count').check()
     cy.get('#continue').click()
 
     cy.location('pathname').should('eq', TASK_LIST_PATH)
+  })
+
+  it('shows errors when the form is submitted empty', () => {
+    setStubs()
+    cy.visit(FINANCE_ORG_DETAILS_PATH)
+
+    cy.get('#continue').click()
+
+    cy.location('pathname').should('eq', FINANCE_ORG_DETAILS_PATH)
+    cy.get('.govuk-error-summary')
+      .should('contain.text', 'Select your operating budget')
+      .and('contain.text', 'Enter the date these figures relate to')
+      .and('contain.text', 'Select how many people worked for your organisation')
+    cy.get('.govuk-error-summary a[href="#finance-day"]').should('exist')
   })
 
   describe('for a service not migrating to Adyen', () => {
