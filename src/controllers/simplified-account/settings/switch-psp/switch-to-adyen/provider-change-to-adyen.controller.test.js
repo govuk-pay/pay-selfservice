@@ -50,6 +50,16 @@ describe('Controller: settings/switch-psp/switch-to-adyen/provider-change-to-ady
         req.service.externalId,
         req.account.type
       ),
+      sampleTransactionsPath: formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.adyenTransactionsSample,
+        req.service.externalId,
+        req.account.type
+      ),
+      apiChangesPath: formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.apiChanges,
+        req.service.externalId,
+        req.account.type
+      ),
     })
   })
 })

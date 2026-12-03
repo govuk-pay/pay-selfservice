@@ -1,0 +1,20 @@
+{% extends "simplified-account/settings/settings-layout.njk" %}
+
+
+{% set settingsPageTitle %}Adyen transactions sample{% endset %}
+
+{% block settingsContent %}
+  <h1 class="govuk-heading-l">{{ settingsPageTitle }}</h1>
+
+  <p class="govuk-body"> An example PDF with Adyen transactions. </p>
+
+  <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible" />
+
+  <h2 class="govuk-heading-m">
+    <a class="govuk-link" href="{{ downloadLink }}"> Download the PDF version </a>
+  </h2>
+
+  <p class="govuk-body"> PDF, 47KB, 1 page </p>
+
+  <p class="govuk-body"> This file may not be accessible for users of assistive technologies. </p>
+{% endblock %}

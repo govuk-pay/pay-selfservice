@@ -10,7 +10,23 @@ function get(req: ServiceRequest, res: ServiceResponse) {
     req.account.type
   )
 
-  return response(req, res, 'simplified-account/settings/switch-psp/switch-to-adyen/provider-change', { feesPath })
+  const sampleTransactionsPath = formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.adyenTransactionsSample,
+    req.service.externalId,
+    req.account.type
+  )
+
+  const apiChangesPath = formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.apiChanges,
+    req.service.externalId,
+    req.account.type
+  )
+
+  return response(req, res, 'simplified-account/settings/switch-psp/switch-to-adyen/provider-change', {
+    feesPath,
+    sampleTransactionsPath,
+    apiChangesPath,
+  })
 }
 
 export { get }

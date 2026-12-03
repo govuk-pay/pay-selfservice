@@ -271,6 +271,8 @@ module.exports = {
           adyenFees: '/settings/switch-psp/switch-to-adyen/adyen-fees',
           payment: '/settings/switch-psp/switch-to-adyen/make-a-payment',
           confirm: '/settings/switch-psp/switch-to-adyen/confirm',
+          adyenTransactionsSample: '/settings/switch-psp/switch-to-adyen/adyen-transactions-sample',
+          apiChanges: '/settings/switch-psp/switch-to-adyen/api-changes',
         },
         switchToStripe: {
           index: '/settings/switch-psp/switch-to-stripe',
