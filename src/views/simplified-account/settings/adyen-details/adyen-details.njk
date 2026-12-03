@@ -2,17 +2,46 @@
 {% from "macro/spinner.njk" import spinner %}
 {% from "macro/task-list.njk" import taskList %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "macro/task-list.njk" import taskList %}
 
 {% set settingsPageTitle = "Adyen details" %}
 
 {% block settingsContent %}
-  <h1 class="govuk-heading-l">{{ settingsPageTitle }}</h1>
-  <p class="govuk-body">
-    This information has been sent to Adyen so that your service can take payments. For security reasons we cannot show
-    all the information submitted to Adyen.
-  </p>
+<h1 class="govuk-heading-l">{{ settingsPageTitle }}</h1>
 
-  {{
+{% if isOnboarding %}
+
+
+<p class="govuk-body">
+  Provide information about your service to continue your request to go live.<br />
+  <br />
+  Next, GOV.UK Pay will review your request to go live. You’ll get an email when we’ve reviewed your request. Then
+  you’ll be able to continue providing the rest of the details needed to finish going live and start taking payments.
+</p>
+
+{{
+    taskList({
+      tasks: adyenTasks.tasks,
+      idPrefix: 'adyen-confirm-org-tasks'
+    })
+  }}
+
+<p class="govuk-body">
+  Adyen will check your information. This could take up to 2 full working days. We’ll email you if there are any
+  problems with the information you’ve provided.<br />
+  <br />
+  When the checks have been successfully completed your service will be live and you’ll be able to take payments from
+  paying users.
+</p>
+
+{% else %}
+
+<p class="govuk-body">
+  This information has been sent to Adyen so that your service can take payments. For security reasons we cannot show
+  all the information submitted to Adyen.
+</p>
+
+{{
     govukSummaryList({
       card: {
         title: {
@@ -37,7 +66,7 @@
     })
   }}
 
-  {{
+{{
     govukSummaryList({
       card: {
         title: {
@@ -62,7 +91,7 @@
     })
   }}
 
-  {{
+{{
     govukSummaryList({
       card: {
         title: {
@@ -86,4 +115,5 @@
       }]
     })
   }}
+{% endif %}
 {% endblock %}

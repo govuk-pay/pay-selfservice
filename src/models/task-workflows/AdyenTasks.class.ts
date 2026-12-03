@@ -156,7 +156,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const status = TaskStatus.NOT_STARTED
+    const canStart = accountSetup.tasks.director.status === 'COMPLETED'
+    // TODO update to be dynamic when connector tasks are updated 
+    const status = AdyenTask.checkStatus(false, canStart)
 
     return new AdyenTask(
       'Bank statement descriptors for your service',
@@ -280,4 +282,30 @@ export class AdyenTasks extends Tasks<AdyenTask> {
       completeFinalTasks
     )
   }
+
+  static forOnboarding(service: Service, gatewayAccount: GatewayAccount, accountSetup: AdyenAccountSetup) {
+    const currentCredential = gatewayAccount.getCurrentCredential()!
+
+    const confirmOrganisationTasks = [
+      AdyenTask.organisationDetailsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+    ]
+
+    const completeOrganisationDetailsTasks = [
+      AdyenTask.sizeOfOrganisationTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.bankDetailsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+
+      AdyenTask.responsiblePersonTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.serviceDirectorTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.statementDescriptorsTask(service, gatewayAccount, accountSetup, currentCredential.externalId)
+    ]
+    return new AdyenTasks(
+      confirmOrganisationTasks,
+      [],
+      completeOrganisationDetailsTasks,
+      []
+    )
+
+  }
+
+  // define new list here for onboarding
 }
