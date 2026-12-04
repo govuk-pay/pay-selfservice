@@ -157,7 +157,7 @@ class AdyenTask extends Task {
     switchingCredentialId: string
   ) {
     const canStart = accountSetup.tasks.director.status === 'COMPLETED'
-    // TODO update to be dynamic when connector tasks are updated 
+    // TODO update to be dynamic when connector tasks are updated
     const status = AdyenTask.checkStatus(false, canStart)
 
     return new AdyenTask(
@@ -296,16 +296,8 @@ export class AdyenTasks extends Tasks<AdyenTask> {
 
       AdyenTask.responsiblePersonTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
       AdyenTask.serviceDirectorTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
-      AdyenTask.statementDescriptorsTask(service, gatewayAccount, accountSetup, currentCredential.externalId)
+      AdyenTask.statementDescriptorsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
     ]
-    return new AdyenTasks(
-      confirmOrganisationTasks,
-      [],
-      completeOrganisationDetailsTasks,
-      []
-    )
-
+    return new AdyenTasks(confirmOrganisationTasks, [], completeOrganisationDetailsTasks, [])
   }
-
-  // define new list here for onboarding
 }

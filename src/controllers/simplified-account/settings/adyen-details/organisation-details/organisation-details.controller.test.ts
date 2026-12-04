@@ -17,16 +17,24 @@ const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
-  type: 'live',
+const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
+  PaymentProvider.STRIPE,
+  PaymentProvider.ADYEN,
+  [],
+  [],
+  {
+    type: 'live',
+  }
+).toGatewayAccount()
+const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
+  type: LIVE,
+  gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN })],
 }).toGatewayAccount()
-const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({ type: LIVE, gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN })] }).toGatewayAccount()
 const TEMPLATE_PATH = 'simplified-account/settings/adyen-details/organisation-details'
 const mockResponse = sinon.stub()
 
 describe('Controller: settings/adyen-details/organisation-details/organisation-details', () => {
   describe('A migrating service', () => {
-
     const { res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
     )
@@ -37,7 +45,6 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
         '@utils/response': { response: mockResponse },
       })
       .build()
-
 
     describe('get', () => {
       describe('with no session data', () => {
@@ -251,10 +258,13 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
           backLink: string
         }
 
-        sinon.assert.match(context.backLink, formatServiceAndAccountPathsFor(
-          paths.simplifiedAccount.settings.adyenDetails.index,
-          SERVICE_EXTERNAL_ID,
-          SERVICE_TYPE)
+        sinon.assert.match(
+          context.backLink,
+          formatServiceAndAccountPathsFor(
+            paths.simplifiedAccount.settings.adyenDetails.index,
+            SERVICE_EXTERNAL_ID,
+            SERVICE_TYPE
+          )
         )
       })
     })
@@ -280,10 +290,13 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
             backLink: string
           }
 
-          sinon.assert.match(context.backLink, formatServiceAndAccountPathsFor(
-            paths.simplifiedAccount.settings.adyenDetails.index,
-            SERVICE_EXTERNAL_ID,
-            SERVICE_TYPE)
+          sinon.assert.match(
+            context.backLink,
+            formatServiceAndAccountPathsFor(
+              paths.simplifiedAccount.settings.adyenDetails.index,
+              SERVICE_EXTERNAL_ID,
+              SERVICE_TYPE
+            )
           )
         })
       })

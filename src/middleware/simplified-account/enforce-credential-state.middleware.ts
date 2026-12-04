@@ -7,10 +7,7 @@ function enforceCredentialState(credentialStates: string[]) {
   return function (req: ServiceRequest, _: ServiceResponse, next: NextFunction) {
     const currentCredentialState = req.account.getCurrentCredential()?.state
 
-    if (
-      currentCredentialState &&
-      !credentialStates.includes(currentCredentialState)
-    ) {
+    if (currentCredentialState && !credentialStates.includes(currentCredentialState)) {
       return next(new NotFoundError(`Attempted to access setting for credential in ${currentCredentialState} state`))
     }
     next()

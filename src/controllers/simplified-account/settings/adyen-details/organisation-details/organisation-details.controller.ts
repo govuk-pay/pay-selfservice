@@ -11,15 +11,17 @@ import { OrganisationDetailsBody, OrganisationDetailsSession } from './constants
 export function get(req: ServiceRequest, res: ServiceResponse) {
   const currentSession = OrganisationDetailsSession.extract(req)
   const isProviderSwitchEnabled = req.account.providerSwitchEnabled
-  const backLink = isProviderSwitchEnabled ? formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-    req.service.externalId,
-    req.account.type
-  ) : formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.adyenDetails.index,
-    req.service.externalId,
-    req.account.type
-  )
+  const backLink = isProviderSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   const organisationDetails = {
     organisationName: currentSession.organisationName ?? '',
@@ -37,24 +39,28 @@ export function get(req: ServiceRequest, res: ServiceResponse) {
     organisationDetails,
     hasCompanyRegistrationNumber: currentSession.hasCompanyRegistrationNumber ?? '',
     countries: utils.countries.govukFrontendFormatted(organisationDetails.addressCountry),
-    backLink
+    backLink,
   })
 }
 
 export async function post(req: ServiceRequest<OrganisationDetailsBody>, res: ServiceResponse) {
   const { account } = req
   const isProviderSwitchEnabled = req.account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
 
-  const backLink = isProviderSwitchEnabled ? formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-    req.service.externalId,
-    req.account.type
-  ) : formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.adyenDetails.index,
-    req.service.externalId,
-    req.account.type
-  )
+  const backLink = isProviderSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   const existingSession = OrganisationDetailsSession.extract(req)
 

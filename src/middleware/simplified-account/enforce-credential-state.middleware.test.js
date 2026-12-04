@@ -16,10 +16,12 @@ describe('Middleware: enforceCredentialState', () => {
   beforeEach(() => {
     enforceCredentialState = proxyquire('./enforce-credential-state.middleware', {})
     req = {
-      account: new GatewayAccount(gatewayAccountFixtures.validGatewayAccount({
-        payment_provider: ADYEN,
-        gateway_account_credentials: [{ state: ENTERED }]
-      })),
+      account: new GatewayAccount(
+        gatewayAccountFixtures.validGatewayAccount({
+          payment_provider: ADYEN,
+          gateway_account_credentials: [{ state: ENTERED }],
+        })
+      ),
     }
     res = {}
     next = sinon.stub()
@@ -36,7 +38,8 @@ describe('Middleware: enforceCredentialState', () => {
   it('should call next() with error when credential state is ENTERED and enforced state is ACTIVE', () => {
     const middleware = enforceCredentialState(ACTIVE)
     middleware(req, res, next)
-    const expectedError = sinon.match.instanceOf(NotFoundError)
+    const expectedError = sinon.match
+      .instanceOf(NotFoundError)
       .and(sinon.match.has('message', 'Attempted to access setting for credential in ENTERED state'))
     sinon.assert.calledWith(next, expectedError)
   })
