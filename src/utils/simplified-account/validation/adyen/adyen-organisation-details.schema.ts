@@ -2,6 +2,7 @@ import { body, ValidationChain } from 'express-validator'
 import { postcodeRegex } from '@utils/validation/postcode-validation'
 import { isValidUrl } from '@utils/validation/server-side-form-validations'
 import { invalidTelephoneNumber } from '@utils/telephone-number-utils'
+import { createEmailSchema } from './shared/adyen-email.schema'
 
 const ORGANISATION_NAME_MIN_LENGTH = 3
 const ORGANISATION_NAME_MAX_LENGTH = 100
@@ -115,15 +116,6 @@ const adyenOrganisationDetailsSchema = {
         .withMessage('Select a country'),
     },
   },
-  email: {
-    validate: body('email')
-      .trim()
-      .notEmpty()
-      .withMessage('Enter an email address')
-      .bail()
-      .isEmail()
-      .withMessage('Enter an email address in the correct format'),
-  },
   telephoneNumber: {
     validate: body('telephoneNumber')
       .trim()
@@ -153,7 +145,9 @@ const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   adyenOrganisationDetailsSchema.organisationAddress.postcode.validate,
   adyenOrganisationDetailsSchema.telephoneNumber.validate,
   adyenOrganisationDetailsSchema.website.validate,
-  adyenOrganisationDetailsSchema.email.validate,
+  ...createEmailSchema('email', {
+    errorMessages: { notEmpty: 'Enter an email address', isEmail: 'Enter a valid email address' },
+  }),
 ]
 
 export { adyenOrganisationDetailsSchema, ADYEN_ORGANISATION_DETAILS_VALIDATIONS }

@@ -252,7 +252,7 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
           errors: {
             formErrors: {
               telephoneNumber: 'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192',
-              email: 'Enter a real email address',
+              email: 'Enter a valid work email address',
             },
           },
           contact: {

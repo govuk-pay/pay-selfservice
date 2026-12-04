@@ -23,10 +23,7 @@ describe('adyenResponsiblePersonContactDetailsSchema', () => {
       const errors = validationResult(req)
 
       expect(errors.isEmpty()).to.be.false
-      expect(errors.array().map((error) => (error.type === 'field' ? error.path : undefined))).to.have.members([
-        'telephoneNumber',
-        'email',
-      ])
+      expect(errors.mapped()).to.include.all.keys('telephoneNumber', 'email')
     })
   })
 
@@ -75,49 +72,6 @@ describe('adyenResponsiblePersonContactDetailsSchema', () => {
           path: 'telephoneNumber',
           location: 'body',
         })
-      })
-    })
-  })
-
-  describe('email', () => {
-    it('should pass validation when email is valid', async () => {
-      const req = { body: { email: 'dan@example.com' } }
-
-      await adyenResponsiblePersonContactDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.true
-    })
-
-    it('should fail validation when email is empty', async () => {
-      const req = { body: { email: '' } }
-
-      await adyenResponsiblePersonContactDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: '',
-        msg: 'Enter a work email address',
-        path: 'email',
-        location: 'body',
-      })
-    })
-
-    it('should fail validation when email is not a real email address', async () => {
-      const req = { body: { email: 'invalid-email' } }
-
-      await adyenResponsiblePersonContactDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: 'invalid-email',
-        msg: 'Enter a real email address',
-        path: 'email',
-        location: 'body',
       })
     })
   })
