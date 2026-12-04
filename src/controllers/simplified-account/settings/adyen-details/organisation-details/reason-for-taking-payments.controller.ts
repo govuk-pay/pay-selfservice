@@ -8,11 +8,15 @@ import { formatValidationErrors } from '@utils/simplified-account/format'
 import { ADYEN_REASON_FOR_TAKING_PAYMENTS_VALIDATIONS } from '@utils/simplified-account/validation/adyen/adyen-reason-for-taking-payments.schema'
 
 function getBackLink(req: ServiceRequest<GovernmentActivityBody>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+
   return formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
     req.service.externalId,
     req.account.type,
-    req.account.getSwitchingCredential().externalId
+    credentialId!
   )
 }
 
