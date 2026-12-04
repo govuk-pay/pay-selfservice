@@ -3,12 +3,17 @@ import { NextFunction } from 'express'
 
 import { NotFoundError } from '@root/errors'
 
-function enforceCredentialState(credentialStates: string[]) {
+function enforceCredentialState(allowedCredentialStates: string[]) {
   return function (req: ServiceRequest, _: ServiceResponse, next: NextFunction) {
-    const currentCredentialState = req.account.getCurrentCredential()?.state
+    const credentials = req.account.gatewayAccountCredentials
 
-    if (currentCredentialState && !credentialStates.includes(currentCredentialState)) {
-      return next(new NotFoundError(`Attempted to access setting for credential in ${currentCredentialState} state`))
+    if (
+      credentials &&
+      !credentials.some(credential =>
+        allowedCredentialStates.includes(credential.state)
+      )
+    ) {
+      return next(new NotFoundError(`Attempted to access setting for credential in invalid state`))
     }
     next()
   }

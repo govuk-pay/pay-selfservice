@@ -1,7 +1,6 @@
 import GatewayAccountCredential from '@models/gateway-account-credential/GatewayAccountCredential.class'
 
 const { ENTERED, ACTIVE } = require('@models/constants/credential-state')
-
 const { expect } = require('chai')
 const sinon = require('sinon')
 const proxyquire = require('proxyquire')
@@ -40,7 +39,7 @@ describe('Middleware: enforceCredentialState', () => {
     middleware(req, res, next)
     const expectedError = sinon.match
       .instanceOf(NotFoundError)
-      .and(sinon.match.has('message', 'Attempted to access setting for credential in ENTERED state'))
+      .and(sinon.match.has('message', 'Attempted to access setting for credential in invalid state'))
     sinon.assert.calledWith(next, expectedError)
   })
 })
