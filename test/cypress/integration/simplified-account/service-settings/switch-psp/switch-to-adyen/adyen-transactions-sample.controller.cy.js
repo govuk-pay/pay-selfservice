@@ -14,7 +14,7 @@ const SERVICE_NAME = {
 const LIVE_ACCOUNT_TYPE = 'live'
 const GATEWAY_ACCOUNT_ID = 12
 
-const PROVIDER_CHANGE_TO_ADYEN = `/service/${SERVICE_EXTERNAL_ID}/account/live/settings/switch-psp/switch-to-adyen/adyen-transactions-sample`
+const ADYEN_TRANSACTIONS_SAMPLE = `/service/${SERVICE_EXTERNAL_ID}/account/live/settings/switch-psp/switch-to-adyen/adyen-transactions-sample`
 
 const setStubs = (opts = {}, additionalStubs = []) => {
   cy.task('setupStubs', [
@@ -49,7 +49,7 @@ describe('Switch to Adyen - Adyen fees page', () => {
       setStubs({
         role: 'view-and-refund',
       })
-      cy.visit(PROVIDER_CHANGE_TO_ADYEN, { failOnStatusCode: false })
+      cy.visit(ADYEN_TRANSACTIONS_SAMPLE, { failOnStatusCode: false })
       cy.title().should('eq', 'An error occurred - GOV.UK Pay')
       cy.get('h1').should('contain.text', 'An error occurred')
     })
@@ -60,7 +60,7 @@ describe('Switch to Adyen - Adyen fees page', () => {
         role: 'admin',
         gatewayAccountType: GatewayAccountType.TEST,
       })
-      cy.visit(PROVIDER_CHANGE_TO_ADYEN, { failOnStatusCode: false })
+      cy.visit(ADYEN_TRANSACTIONS_SAMPLE, { failOnStatusCode: false })
       cy.title().should('contain', 'Page not found')
     })
     it('should show page not found error to non-admin user', () => {
@@ -68,7 +68,7 @@ describe('Switch to Adyen - Adyen fees page', () => {
         role: 'view-and-refund',
         gatewayAccountType: GatewayAccountType.TEST,
       })
-      cy.visit(PROVIDER_CHANGE_TO_ADYEN, { failOnStatusCode: false })
+      cy.visit(ADYEN_TRANSACTIONS_SAMPLE, { failOnStatusCode: false })
       cy.title().should('eq', 'Page not found - GOV.UK Pay')
       cy.get('h1').should('contain.text', 'Page not found')
     })
@@ -79,7 +79,7 @@ describe('Switch to Adyen - Adyen fees page', () => {
         role: 'admin',
         paymentProvider: WORLDPAY,
       })
-      cy.visit(PROVIDER_CHANGE_TO_ADYEN, { failOnStatusCode: false })
+      cy.visit(ADYEN_TRANSACTIONS_SAMPLE, { failOnStatusCode: false })
       cy.title().should('eq', 'Page not found - GOV.UK Pay')
       cy.get('h1').should('contain.text', 'Page not found')
     })
