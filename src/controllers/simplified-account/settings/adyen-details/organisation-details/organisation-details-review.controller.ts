@@ -8,7 +8,9 @@ import { utils } from '@govuk-pay/pay-js-commons'
 export function get(req: ServiceRequest, res: ServiceResponse) {
   const { account } = req
   const isProviderSwitchEnabled = req.account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
   const currentSession = OrganisationDetailsSession.extract(req)
 
   if (currentSession.isEmpty()) {
@@ -46,7 +48,9 @@ export function get(req: ServiceRequest, res: ServiceResponse) {
 export function post(req: ServiceRequest, res: ServiceResponse) {
   const { account } = req
   const isProviderSwitchEnabled = req.account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
 
   return res.redirect(
     formatServiceAndAccountPathsFor(

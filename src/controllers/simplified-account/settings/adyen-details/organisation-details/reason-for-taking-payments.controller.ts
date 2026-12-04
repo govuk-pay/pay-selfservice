@@ -10,7 +10,9 @@ import { ADYEN_REASON_FOR_TAKING_PAYMENTS_VALIDATIONS } from '@utils/simplified-
 function getBackLink(req: ServiceRequest<GovernmentActivityBody>) {
   const { account } = req
   const isProviderSwitchEnabled = account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
 
   return formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,

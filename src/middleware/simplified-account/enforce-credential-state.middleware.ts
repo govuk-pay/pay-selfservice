@@ -7,12 +7,7 @@ function enforceCredentialState(allowedCredentialStates: string[]) {
   return function (req: ServiceRequest, _: ServiceResponse, next: NextFunction) {
     const credentials = req.account.gatewayAccountCredentials
 
-    if (
-      credentials &&
-      !credentials.some(credential =>
-        allowedCredentialStates.includes(credential.state)
-      )
-    ) {
+    if (credentials && !credentials.some((credential) => allowedCredentialStates.includes(credential.state))) {
       return next(new NotFoundError(`Attempted to access setting for credential in invalid state`))
     }
     next()
