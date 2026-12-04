@@ -1,6 +1,5 @@
 import enforceCredentialState from '@middleware/simplified-account/enforce-credential-state.middleware'
 import { requirePspOnboarding } from '@middleware/simplified-account/require-psp-onboarding.middleware'
-import CredentialState from '@models/constants/credential-state'
 
 const multer = require('multer')
 const { Router } = require('express')
@@ -25,6 +24,7 @@ const paths = require('./paths')
 const serviceSettingsController = require('@controllers/simplified-account/settings')
 const servicesController = require('@controllers/simplified-account/services')
 const { STRIPE, WORLDPAY, ADYEN } = require('@models/constants/payment-providers')
+const { CREATED, ENTERED } = require('@models/constants/credential-state')
 const {
   GOV_ENTITY_DOC_FORM_FIELD_NAME,
 } = require('@controllers/simplified-account/settings/stripe-details/government-entity-document/constants')
@@ -1054,7 +1054,7 @@ simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.index,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
-  enforceCredentialState([CredentialState.CREATED, CredentialState.ENTERED]),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.index.get
 )
@@ -1063,7 +1063,7 @@ simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.index,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
-  enforceCredentialState([CredentialState.CREATED, CredentialState.ENTERED]),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.index.post
 )
@@ -1072,7 +1072,7 @@ simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
-  enforceCredentialState([CredentialState.CREATED, CredentialState.ENTERED]),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.review.get
 )
@@ -1081,7 +1081,7 @@ simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
-  enforceCredentialState([CredentialState.CREATED, CredentialState.ENTERED]),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.review.post
 )
@@ -1189,7 +1189,7 @@ simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.reasonForTakingPayments,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
-  enforceCredentialState([CredentialState.CREATED, CredentialState.ENTERED]),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.reasonForTakingPayments.get
 )
