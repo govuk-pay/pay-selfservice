@@ -40,21 +40,13 @@ describe('createWebsiteSchema', () => {
       ])
     })
 
-    it('should fail with when missing a url protocol', async () => {
-      const req = { body: { website: 'nohttp.exmaple.com' } }
+    it('should add https:// to a url if missing and pass validation', async () => {
+      const req = { body: { website: 'example.com' } }
       const validator = createWebsiteSchema('website')
       const errors = await runValidation(validator, req.body)
 
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.equal([
-        {
-          type: 'field',
-          value: 'nohttp.exmaple.com',
-          msg: 'Enter a valid website address',
-          path: 'website',
-          location: 'body',
-        },
-      ])
+      expect(errors.isEmpty()).to.be.true
+      expect(req.body.website).to.equal('https://example.com')
     })
 
     it('should use fieldname and custom error messages when provided', async () => {

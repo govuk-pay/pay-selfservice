@@ -1,5 +1,4 @@
 import { body } from 'express-validator'
-import { isValidUrl } from '@utils/validation/server-side-form-validations'
 import { type SchemaOptions } from './constants'
 
 const defaultWebsiteMessages = {
@@ -18,7 +17,14 @@ export function createWebsiteSchema(
       .notEmpty()
       .withMessage(messages.notEmpty)
       .bail()
-      .custom(isValidUrl)
-      .withMessage(messages.isValid),
+      .isURL({ require_protocol: false, protocols: ['http', 'https'] })
+      .withMessage(messages.isValid)
+      .bail()
+      .customSanitizer((value: string) => {
+        if (value && !/^https?:\/\//i.test(value)) {
+          return `https://${value}`
+        }
+        return value
+      }),
   ]
 }
