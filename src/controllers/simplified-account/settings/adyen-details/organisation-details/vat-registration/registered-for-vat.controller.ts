@@ -79,17 +79,17 @@ async function post(req: ServiceRequest<RegisteredForVatBody>, res: ServiceRespo
 
   const redirectPath = isOrgRegisteredForVAT
     ? formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
-      req.service.externalId,
-      req.account.type,
-      credentialId
-    )
+        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
     : formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
-      req.service.externalId,
-      req.account.type,
-      credentialId
-    )
+        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
 
   return res.redirect(redirectPath)
 }

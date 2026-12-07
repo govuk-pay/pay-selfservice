@@ -91,18 +91,19 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
 
   OrganisationDetailsSession.clear(req)
 
-  const redirectPath = req.account.providerSwitchEnabled ? formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-    req.service.externalId,
-    req.account.type,
-    credentialId
-  ) :
-    formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.index,
-      req.service.externalId,
-      req.account.type,
-      credentialId
-    )
+  const redirectPath = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
 
   return res.redirect(redirectPath)
 }

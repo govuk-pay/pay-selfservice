@@ -24,12 +24,7 @@ function getBackLink(req: ServiceRequest<HasCompanyRegistrationBody>) {
   const backLinkPath = req.query.from === 'not-registered' ? NOT_REGISTERED_PATH : VAT_NUMBER_PATH
   const credentialId = getCredentialId(req)
 
-  return formatServiceAndAccountPathsFor(
-    backLinkPath,
-    req.service.externalId,
-    req.account.type,
-    credentialId!
-  )
+  return formatServiceAndAccountPathsFor(backLinkPath, req.service.externalId, req.account.type, credentialId!)
 }
 
 function get(req: ServiceRequest, res: ServiceResponse) {
@@ -92,17 +87,17 @@ async function post(req: ServiceRequest<HasCompanyRegistrationBody>, res: Servic
 
   const redirectPath = hasCompanyRegistrationNumber
     ? formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.companyRegistration,
-      req.service.externalId,
-      req.account.type,
-      credentialId!
-    )
+        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.companyRegistration,
+        req.service.externalId,
+        req.account.type,
+        credentialId!
+      )
     : formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.organisationRegistrationUpload,
-      req.service.externalId,
-      req.account.type,
-      credentialId!
-    )
+        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.organisationRegistrationUpload,
+        req.service.externalId,
+        req.account.type,
+        credentialId!
+      )
 
   return res.redirect(redirectPath)
 }

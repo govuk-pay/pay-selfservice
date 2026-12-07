@@ -72,7 +72,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.sizeOfOrganisation.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -156,9 +158,11 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.director.status === 'COMPLETED'
-    // TODO update to be dynamic when connector tasks are updated
-    const status = AdyenTask.checkStatus(false, canStart)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const canStart = Object.values(accountSetup.tasks).every((task) => task.status === 'COMPLETED')
+
+    // TODO update to be dynamic when connector tasks are updated - all others should be completed
+    const status = AdyenTask.checkStatus(false, true)
 
     return new AdyenTask(
       'Bank statement descriptors for your service',

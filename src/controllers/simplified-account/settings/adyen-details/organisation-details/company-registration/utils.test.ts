@@ -75,8 +75,8 @@ describe('submitOrganisationDetails', () => {
     )
 
     sinon.assert.callOrder(
-      getStripeStatementDescriptor,
       createOrganisation,
+      getStripeStatementDescriptor,
       createStore,
       setAdyenStoreId,
       markTaskAsComplete
