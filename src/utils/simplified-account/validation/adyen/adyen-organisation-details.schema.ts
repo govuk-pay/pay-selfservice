@@ -116,15 +116,6 @@ const adyenOrganisationDetailsSchema = {
         .withMessage('Select a country'),
     },
   },
-  telephoneNumber: {
-    validate: body('telephoneNumber')
-      .trim()
-      .notEmpty()
-      .withMessage('Enter a telephone number')
-      .bail()
-      .custom((telephoneNumber: string) => !invalidTelephoneNumber(telephoneNumber))
-      .withMessage('Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'),
-  },
   website: {
     validate: body('website')
       .trim()
@@ -143,7 +134,7 @@ const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   adyenOrganisationDetailsSchema.organisationAddress.city.validate,
   adyenOrganisationDetailsSchema.organisationAddress.country.validate,
   adyenOrganisationDetailsSchema.organisationAddress.postcode.validate,
-  adyenOrganisationDetailsSchema.telephoneNumber.validate,
+// add telephone number validator here
   adyenOrganisationDetailsSchema.website.validate,
   ...createEmailSchema('email', {
     errorMessages: { notEmpty: 'Enter an email address', isEmail: 'Enter a valid email address' },
