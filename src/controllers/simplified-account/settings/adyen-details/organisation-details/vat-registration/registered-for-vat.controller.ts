@@ -7,12 +7,24 @@ import { adyenDetailsSchema } from '@utils/simplified-account/validation/adyen-d
 import { validationResult } from 'express-validator'
 import formatValidationErrors from '@utils/simplified-account/format/format-validation-errors'
 
+function getCredentialId(req: ServiceRequest<RegisteredForVatBody>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
 function getBackLink(req: ServiceRequest<RegisteredForVatBody>) {
+  const credentialId = getCredentialId(req)
+
   return formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.reasonForTakingPayments,
     req.service.externalId,
     req.account.type,
-    req.account.getSwitchingCredential().externalId
+    credentialId
   )
 }
 
@@ -36,8 +48,8 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 }
 
 async function post(req: ServiceRequest<RegisteredForVatBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
+
   const existingSession = OrganisationDetailsSession.extract(req)
 
   const validations = [adyenDetailsSchema.registeredForVat.validate]
@@ -67,17 +79,17 @@ async function post(req: ServiceRequest<RegisteredForVatBody>, res: ServiceRespo
 
   const redirectPath = isOrgRegisteredForVAT
     ? formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
-        req.service.externalId,
-        req.account.type,
-        switchingCredentialId
-      )
+      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
+      req.service.externalId,
+      req.account.type,
+      credentialId
+    )
     : formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
-        req.service.externalId,
-        req.account.type,
-        switchingCredentialId
-      )
+      paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
+      req.service.externalId,
+      req.account.type,
+      credentialId
+    )
 
   return res.redirect(redirectPath)
 }

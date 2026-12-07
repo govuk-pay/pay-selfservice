@@ -7,18 +7,24 @@ import { validationResult } from 'express-validator'
 import { formatValidationErrors } from '@utils/simplified-account/format'
 import { ADYEN_REASON_FOR_TAKING_PAYMENTS_VALIDATIONS } from '@utils/simplified-account/validation/adyen/adyen-reason-for-taking-payments.schema'
 
-function getBackLink(req: ServiceRequest<GovernmentActivityBody>) {
+function getCredentialId(req: ServiceRequest<GovernmentActivityBody>) {
   const { account } = req
   const isProviderSwitchEnabled = account.providerSwitchEnabled
   const credentialId = isProviderSwitchEnabled
     ? account.getSwitchingCredential().externalId
     : account.getCurrentCredential()?.externalId
 
+  return credentialId!
+}
+
+function getBackLink(req: ServiceRequest<GovernmentActivityBody>) {
+  const credentialId = getCredentialId(req)
+
   return formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
     req.service.externalId,
     req.account.type,
-    credentialId!
+    credentialId
   )
 }
 
@@ -43,8 +49,8 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 }
 
 async function post(req: ServiceRequest<GovernmentActivityBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
+
   const existingSession = OrganisationDetailsSession.extract(req)
 
   for (const validation of ADYEN_REASON_FOR_TAKING_PAYMENTS_VALIDATIONS) {
@@ -76,7 +82,7 @@ async function post(req: ServiceRequest<GovernmentActivityBody>, res: ServiceRes
       paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId
     )
   )
 }

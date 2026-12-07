@@ -7,9 +7,19 @@ import { ADYEN_VAT_REGISTRATION_NUMBER_VALIDATIONS } from '@utils/simplified-acc
 import { validationResult } from 'express-validator'
 import { formatValidationErrors } from '@utils/simplified-account/format'
 
+function getCredentialId(req: ServiceRequest<VatRegistrationBody>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
 function get(req: ServiceRequest, res: ServiceResponse) {
   const currentSession = OrganisationDetailsSession.extract(req)
-  const switchingCredentialId = req.account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
 
   if (currentSession.isEmpty()) {
     return res.redirect(
@@ -28,14 +38,13 @@ function get(req: ServiceRequest, res: ServiceResponse) {
       paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId
     ),
   })
 }
 
 async function post(req: ServiceRequest<VatRegistrationBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const currentSession = OrganisationDetailsSession.extract(req)
 
   for (const validation of ADYEN_VAT_REGISTRATION_NUMBER_VALIDATIONS) {
@@ -56,7 +65,7 @@ async function post(req: ServiceRequest<VatRegistrationBody>, res: ServiceRespon
         paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
         req.service.externalId,
         req.account.type,
-        switchingCredentialId
+        credentialId
       ),
     })
   }
@@ -69,7 +78,7 @@ async function post(req: ServiceRequest<VatRegistrationBody>, res: ServiceRespon
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   return res.redirect(`${nextPagePath}?from=vat-number`)
