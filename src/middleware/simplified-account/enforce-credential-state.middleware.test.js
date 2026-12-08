@@ -39,7 +39,12 @@ describe('Middleware: enforceCredentialState', () => {
     middleware(req, res, next)
     const expectedError = sinon.match
       .instanceOf(NotFoundError)
-      .and(sinon.match.has('message', 'Attempted to access setting with credential state(s) [ENTERED]. Valid credential state(s) are [ACTIVE]'))
+      .and(
+        sinon.match.has(
+          'message',
+          'Attempted to access setting with credential state(s) [ENTERED]. Valid credential state(s) are [ACTIVE]'
+        )
+      )
     sinon.assert.calledWith(next, expectedError)
   })
 })

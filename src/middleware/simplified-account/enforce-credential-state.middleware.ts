@@ -8,10 +8,12 @@ function enforceCredentialState(allowedCredentialStates: string[]) {
     const credentials = req.account.gatewayAccountCredentials
 
     if (credentials && !credentials.some((credential) => allowedCredentialStates.includes(credential.state))) {
-      return next(new NotFoundError(
-        `Attempted to access setting with credential state(s) [${credentials.map(credential => credential.state).join(', ')}]. ` +
-        `Valid credential state(s) are [${allowedCredentialStates.join(', ')}]`
-      ))
+      return next(
+        new NotFoundError(
+          `Attempted to access setting with credential state(s) [${credentials.map((credential) => credential.state).join(', ')}]. ` +
+            `Valid credential state(s) are [${allowedCredentialStates.join(', ')}]`
+        )
+      )
     }
     next()
   }
