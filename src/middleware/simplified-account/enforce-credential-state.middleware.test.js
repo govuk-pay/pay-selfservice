@@ -27,7 +27,7 @@ describe('Middleware: enforceCredentialState', () => {
   })
 
   it('should call next() when credential state and enforced state is ENTERED', () => {
-    const middleware = enforceCredentialState(ENTERED)
+    const middleware = enforceCredentialState([ENTERED])
     middleware(req, res, next)
 
     expect(next.calledOnce).to.be.true
@@ -35,11 +35,11 @@ describe('Middleware: enforceCredentialState', () => {
   })
 
   it('should call next() with error when credential state is ENTERED and enforced state is ACTIVE', () => {
-    const middleware = enforceCredentialState(ACTIVE)
+    const middleware = enforceCredentialState([ACTIVE])
     middleware(req, res, next)
     const expectedError = sinon.match
       .instanceOf(NotFoundError)
-      .and(sinon.match.has('message', 'Attempted to access setting for credential in invalid state'))
+      .and(sinon.match.has('message', 'Attempted to access setting with credential state(s) [ENTERED]. Valid credential state(s) are [ACTIVE]'))
     sinon.assert.calledWith(next, expectedError)
   })
 })
