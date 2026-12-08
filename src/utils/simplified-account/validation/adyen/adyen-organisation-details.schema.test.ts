@@ -18,6 +18,8 @@ describe('adyenOrganisationDetailsSchema', () => {
           addressPostcode: 'W12AB',
           email: 'homer@test.com',
           hasCompanyRegistrationNumber: 'true',
+          telephoneNumber: '0161 496 0123',
+          website: 'https://www.gov.uk',
         },
       }
 
@@ -25,6 +27,25 @@ describe('adyenOrganisationDetailsSchema', () => {
       const errors = validationResult(req)
 
       expect(errors.isEmpty()).to.be.true
+    })
+
+    it('should fail validation for every required field when the body is empty', async () => {
+      const req = { body: {} }
+
+      await Promise.all(ADYEN_ORGANISATION_DETAILS_VALIDATIONS.map((validation) => validation.run(req)))
+      const errors = validationResult(req)
+
+      expect(errors.isEmpty()).to.be.false
+      expect(errors.mapped()).to.include.all.keys(
+        'organisationName',
+        'addressLine1',
+        'addressCity',
+        'addressCountry',
+        'addressPostcode',
+        'email',
+        'telephoneNumber',
+        'website'
+      )
     })
   })
 
@@ -446,46 +467,56 @@ describe('adyenOrganisationDetailsSchema', () => {
     })
   })
 
-  describe('email', () => {
-    it('should pass validation when email is provided', async () => {
-      const req = { body: { email: 'pay@test.com' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
-      const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.true
+  describe('Telephone number validation', () => {
+    it('should pass with a valid telephone number', async () => {
+      const req = { body: { telephoneNumber: '0161 496 0123' } }
+      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
+      expect(validationResult(req).isEmpty()).to.be.true
     })
 
-    it('should fail validation when email is empty', async () => {
-      const req = { body: { email: '' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
+    it('should fail with empty telephone number', async () => {
+      const req = { body: { telephoneNumber: '' } }
+      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
       const errors = validationResult(req)
-
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: '',
-        msg: 'Enter an email address',
-        path: 'email',
-        location: 'body',
-      })
+      expect(errors.array()[0].msg).to.equal('Enter a telephone number')
     })
 
-    it('should fail validation when email is not a real email address', async () => {
-      const req = { body: { email: 'no-email' } }
-
-      await adyenOrganisationDetailsSchema.email.validate.run(req)
+    it('should fail with invalid telephone number', async () => {
+      const req = { body: { telephoneNumber: 'not a phone number' } }
+      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
       const errors = validationResult(req)
+      expect(errors.array()[0].msg).to.equal(
+        'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
+      )
+    })
+  })
 
-      expect(errors.isEmpty()).to.be.false
-      expect(errors.array()).to.deep.include({
-        type: 'field',
-        value: 'no-email',
-        msg: 'Enter an email address in the correct format',
-        path: 'email',
-        location: 'body',
-      })
+  describe('Website validation', () => {
+    it('should pass with a valid URL', async () => {
+      const req = { body: { website: 'https://www.gov.uk' } }
+      await adyenOrganisationDetailsSchema.website.validate.run(req)
+      expect(validationResult(req).isEmpty()).to.be.true
+    })
+
+    it('should fail with an empty url', async () => {
+      const req = { body: { website: '' } }
+      await adyenOrganisationDetailsSchema.website.validate.run(req)
+      const errors = validationResult(req)
+      expect(errors.array()[0].msg).to.equal('Enter a website address')
+    })
+
+    it('should fail with an invalid url', async () => {
+      const req = { body: { website: 'not-a-valid-url' } }
+      await adyenOrganisationDetailsSchema.website.validate.run(req)
+      const errors = validationResult(req)
+      expect(errors.array()[0].msg).to.equal('Enter a valid website address')
+    })
+
+    it('should fail with when missing a url protocol', async () => {
+      const req = { body: { website: 'nohttp.exmaple.com' } }
+      await adyenOrganisationDetailsSchema.website.validate.run(req)
+      const errors = validationResult(req)
+      expect(errors.array()[0].msg).to.equal('Enter a valid website address')
     })
   })
 })

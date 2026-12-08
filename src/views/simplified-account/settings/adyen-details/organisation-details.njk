@@ -157,6 +157,7 @@
           label: {
             html: 'Enter the address in full like https://www.example.com'
           },
+          errorMessage: { text: errors.formErrors['website'] } if errors.formErrors['website'] else false,
           classes: "govuk-!-width-three-quarters",
           id: "website",
           name: "website",

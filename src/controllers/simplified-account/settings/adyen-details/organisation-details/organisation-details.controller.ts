@@ -85,6 +85,8 @@ export async function post(req: ServiceRequest<OrganisationDetailsBody>, res: Se
         addressCity: req.body.addressCity,
         addressPostcode: req.body.addressPostcode,
         addressCountry: req.body.addressCountry,
+        telephoneNumber: req.body.telephoneNumber,
+        website: req.body.website,
         email: req.body.email,
       },
       hasCompanyRegistrationNumber: req.body.hasCompanyRegistrationNumber ?? '',

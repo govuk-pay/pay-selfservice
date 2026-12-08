@@ -1,5 +1,6 @@
 import { body, ValidationChain } from 'express-validator'
 import { createSharedSchema } from './shared/adyen-shared.schema'
+import { createEmailSchema } from './shared/adyen-email.schema'
 
 const sharedSchema = createSharedSchema('service director')
 
@@ -22,7 +23,9 @@ const ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS: ValidationChain[] = [
   sharedSchema.dob.dobMonth.validate,
   sharedSchema.dob.dobYear.validate,
   sharedSchema.dob.validate,
-  adyenServiceDirectorDetailsSchema.email.validate,
+  ...createEmailSchema('email', {
+    errorMessages: { notEmpty: 'Enter a work email address', isEmail: 'Enter a valid work email address' },
+  }),
 ]
 
 export { adyenServiceDirectorDetailsSchema, ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS }

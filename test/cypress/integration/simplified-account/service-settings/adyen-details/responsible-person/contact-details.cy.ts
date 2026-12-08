@@ -176,7 +176,7 @@ describe(`Responsible person - contact details`, () => {
             'contain',
             'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
           )
-          cy.get('#email-error').should('contain', 'Enter a real email address')
+          cy.get('#email-error').should('contain', 'Enter a valid work email address')
           cy.get('#telephone-number').should('have.value', 'abc')
           cy.get('#email').should('have.value', 'invalid-email')
         })

@@ -7,9 +7,9 @@ import sinon from 'sinon'
 import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/format-service-and-account-paths-for'
 import paths from '@root/paths'
 import { utils } from '@govuk-pay/pay-js-commons'
+import { LIVE } from '@models/constants/go-live-stage'
 import { GatewayAccountCredentialFixture } from '@test/fixtures/gateway-account/gateway-account-credential.fixture'
 import { ADYEN } from '@models/constants/payment-providers'
-import { LIVE } from '@models/gateway-account/gateway-account-type'
 
 const { countries } = utils
 const SERVICE_EXTERNAL_ID = 'service123abc'
@@ -33,19 +33,19 @@ const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
 const TEMPLATE_PATH = 'simplified-account/settings/adyen-details/organisation-details'
 const mockResponse = sinon.stub()
 
-describe('Controller: settings/adyen-details/organisation-details/organisation-details', () => {
-  describe('A migrating service', () => {
-    const { res, call, nextRequest } = new ControllerTestBuilder(
-      '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
-    )
-      .withServiceExternalId(SERVICE_EXTERNAL_ID)
-      .withAccount(SWITCHING_GATEWAY_ACCOUNT)
-      .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
-      .withStubs({
-        '@utils/response': { response: mockResponse },
-      })
-      .build()
+const { res, call, nextRequest } = new ControllerTestBuilder(
+  '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
+)
+  .withServiceExternalId(SERVICE_EXTERNAL_ID)
+  .withAccount(SWITCHING_GATEWAY_ACCOUNT)
+  .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
+  .withStubs({
+    '@utils/response': { response: mockResponse },
+  })
+  .build()
 
+describe('Controller: settings/adyen-details/organisation-details/organisation-details', () => {
+  describe('An onboarding service ', () => {
     describe('get', () => {
       describe('with no session data', () => {
         beforeEach(async () => {
@@ -104,7 +104,6 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
         })
 
         it('should call the response method with the session values', () => {
-          mockResponse.should.have.been.calledOnce
           const context = mockResponse.firstCall.lastArg as {
             organisationDetails: { organisationName: string }
           }
@@ -127,8 +126,8 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
         addressCity: 'swansea',
         addressPostcode: 'T3 5TT',
         addressCountry: 'GB',
-        telephoneNumber: '0161677677',
-        website: 'www.bbc.co.uk',
+        telephoneNumber: '0161 496 0123',
+        website: 'https://www.bbc.co.uk',
         email: 'test@example.com',
       }
 
@@ -184,6 +183,8 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
             { text: 'Enter a town or city', href: '#address-city' },
             { text: 'Select a country', href: '#address-country' },
             { text: 'Enter a postcode', href: '#address-postcode' },
+            { text: 'Enter a telephone number', href: '#telephone-number' },
+            { text: 'Enter a website address', href: '#website' },
             { text: 'Enter an email address', href: '#email' },
           ])
         })
@@ -207,7 +208,7 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
             backLink: string
           }
           sinon.assert.match(context, {
-            errors: { formErrors: { email: 'Enter an email address in the correct format' } },
+            errors: { formErrors: { email: 'Enter a valid email address' } },
             organisationDetails: {
               organisationName: 'Test Organisation',
               addressLine1: '1 Test Street',

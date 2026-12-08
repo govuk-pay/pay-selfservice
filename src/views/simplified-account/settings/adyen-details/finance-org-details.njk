@@ -3,7 +3,10 @@
 {% set settingsPageTitle = 'Size of your organisation' %}
 
 {% block settingsContent %}
-  <form id="finance-org-details-form" autocomplete="off" method="post" class="govuk-!-margin-top-3">
+  {% set formErrors = errors.formErrors or {} %}
+  {% set dateError = formErrors.financeDate %}
+  {% set dateErrorText = dateError or formErrors.financeDay or formErrors.financeMonth or formErrors.financeYear %}
+  <form id="finance-org-details-form" autocomplete="off" method="post" class="govuk-!-margin-top-3" novalidate>
     <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
     {%
       call govukFieldset({
@@ -17,8 +20,10 @@
 
       {{
         govukRadios({
-          idPrefix: 'what-is-your-operating-budget',
+          idPrefix: 'annual-turnover',
           name: 'annualTurnover',
+          value: annualTurnover,
+          errorMessage: { text: formErrors.annualTurnover } if formErrors.annualTurnover else false,
           fieldset: {
             legend: {
               text: 'What is your operating budget?',
@@ -54,7 +59,7 @@
 
       {{
         govukDateInput({
-          id: 'what-date-figures-relate-to',
+          id: 'finance-date',
           fieldset: {
             legend: {
               classes: 'govuk-fieldset__legend--m',
@@ -64,18 +69,30 @@
           hint: {
             text: 'This is the date for the operating budget you selected above'
           },
-          day: {
-            label: 'Day',
-            name: 'financeDay'
-          },
-          month: {
+          errorMessage: { text: dateErrorText } if dateErrorText else false,
+          items: [
+            {
+              label: 'Day',
+              name: 'financeDay',
+              id: 'finance-day',
+              value: financeDate.financeDay,
+              classes: 'govuk-input--width-2' + (' govuk-input--error' if dateError or formErrors.financeDay)
+            },
+            {
               label: 'Month',
-              name: 'financeMonth'
-          },
-          year: {
+              name: 'financeMonth',
+              id: 'finance-month',
+              value: financeDate.financeMonth,
+              classes: 'govuk-input--width-2' + (' govuk-input--error' if dateError or formErrors.financeMonth)
+            },
+            {
               label: 'Year',
-              name: 'financeYear'
-          }
+              name: 'financeYear',
+              id: 'finance-year',
+              value: financeDate.financeYear,
+              classes: 'govuk-input--width-4' + (' govuk-input--error' if dateError or formErrors.financeYear)
+            }
+          ]
         })
       }}
 
@@ -83,8 +100,10 @@
 
       {{
         govukRadios({
-          idPrefix: 'how-many-people-in-organisation',
+          idPrefix: 'employee-count',
           name: 'employeeCount',
+          value: employeeCount,
+          errorMessage: { text: formErrors.employeeCount } if formErrors.employeeCount else false,
           fieldset: {
             legend: {
               text: 'How many people worked for your organisation on the date above?',
