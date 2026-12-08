@@ -61,7 +61,6 @@ const VALID_SESSION: Partial<OrganisationDetailsSession> = {
 
 describe('Controller: settings/adyen-details/organisation-details/company-registration/organisation-registration-upload', () => {
   describe('A migrating service', () => {
-
     const { req, res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/company-registration/organisation-registration-upload.controller'
     )
@@ -359,7 +358,6 @@ describe('Controller: settings/adyen-details/organisation-details/company-regist
   })
 
   describe('An onboarding service', () => {
-
     const { res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/company-registration/organisation-registration-upload.controller'
     )

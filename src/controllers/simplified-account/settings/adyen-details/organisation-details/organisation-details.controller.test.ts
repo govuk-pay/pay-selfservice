@@ -230,7 +230,7 @@ describe('Controller: settings/adyen-details/organisation-details/organisation-d
     })
   })
 
-  describe('An onboarding service ', () => {
+  describe('An onboarding service', () => {
     const { call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
     )
