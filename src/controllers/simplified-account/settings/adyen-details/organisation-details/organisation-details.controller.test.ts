@@ -32,19 +32,19 @@ const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
 const TEMPLATE_PATH = 'simplified-account/settings/adyen-details/organisation-details'
 const mockResponse = sinon.stub()
 
-const { res, call, nextRequest } = new ControllerTestBuilder(
-  '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
-)
-  .withServiceExternalId(SERVICE_EXTERNAL_ID)
-  .withAccount(SWITCHING_GATEWAY_ACCOUNT)
-  .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
-  .withStubs({
-    '@utils/response': { response: mockResponse },
-  })
-  .build()
-
 describe('Controller: settings/adyen-details/organisation-details/organisation-details', () => {
-  describe('An onboarding service ', () => {
+  describe('A migrating service ', () => {
+    const { res, call, nextRequest } = new ControllerTestBuilder(
+      '@controllers/simplified-account/settings/adyen-details/organisation-details/organisation-details.controller'
+    )
+      .withServiceExternalId(SERVICE_EXTERNAL_ID)
+      .withAccount(SWITCHING_GATEWAY_ACCOUNT)
+      .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
+      .withStubs({
+        '@utils/response': { response: mockResponse },
+      })
+      .build()
+
     describe('get', () => {
       describe('with no session data', () => {
         beforeEach(async () => {
