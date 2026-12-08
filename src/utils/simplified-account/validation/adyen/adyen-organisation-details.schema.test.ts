@@ -467,30 +467,6 @@ describe('adyenOrganisationDetailsSchema', () => {
     })
   })
 
-  describe('Telephone number validation', () => {
-    it('should pass with a valid telephone number', async () => {
-      const req = { body: { telephoneNumber: '0161 496 0123' } }
-      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
-      expect(validationResult(req).isEmpty()).to.be.true
-    })
-
-    it('should fail with empty telephone number', async () => {
-      const req = { body: { telephoneNumber: '' } }
-      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
-      const errors = validationResult(req)
-      expect(errors.array()[0].msg).to.equal('Enter a telephone number')
-    })
-
-    it('should fail with invalid telephone number', async () => {
-      const req = { body: { telephoneNumber: 'not a phone number' } }
-      await adyenOrganisationDetailsSchema.telephoneNumber.validate.run(req)
-      const errors = validationResult(req)
-      expect(errors.array()[0].msg).to.equal(
-        'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
-      )
-    })
-  })
-
   describe('Website validation', () => {
     it('should pass with a valid URL', async () => {
       const req = { body: { website: 'https://www.gov.uk' } }

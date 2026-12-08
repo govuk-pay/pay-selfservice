@@ -1,8 +1,8 @@
 import { body, ValidationChain } from 'express-validator'
 import { postcodeRegex } from '@utils/validation/postcode-validation'
 import { isValidUrl } from '@utils/validation/server-side-form-validations'
-import { invalidTelephoneNumber } from '@utils/telephone-number-utils'
 import { createEmailSchema } from './shared/adyen-email.schema'
+import { createPhoneNumberSchema } from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
 
 const ORGANISATION_NAME_MIN_LENGTH = 3
 const ORGANISATION_NAME_MAX_LENGTH = 100
@@ -134,7 +134,7 @@ const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   adyenOrganisationDetailsSchema.organisationAddress.city.validate,
   adyenOrganisationDetailsSchema.organisationAddress.country.validate,
   adyenOrganisationDetailsSchema.organisationAddress.postcode.validate,
-// add telephone number validator here
+  ...createPhoneNumberSchema('telephoneNumber'),
   adyenOrganisationDetailsSchema.website.validate,
   ...createEmailSchema('email', {
     errorMessages: { notEmpty: 'Enter an email address', isEmail: 'Enter a valid email address' },
