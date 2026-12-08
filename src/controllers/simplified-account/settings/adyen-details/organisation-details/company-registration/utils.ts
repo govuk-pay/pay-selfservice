@@ -31,8 +31,8 @@ export const submitOrganisationDetails = async (
     const storeDetails =
       account.paymentProvider === PaymentProvider.STRIPE
         ? {
-          statementDescriptor: await getStripeStatementDescriptor(account),
-        }
+            statementDescriptor: await getStripeStatementDescriptor(account),
+          }
         : undefined
 
     if (!storeDetails) {

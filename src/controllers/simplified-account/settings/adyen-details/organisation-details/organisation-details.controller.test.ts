@@ -7,7 +7,6 @@ import sinon from 'sinon'
 import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/format-service-and-account-paths-for'
 import paths from '@root/paths'
 import { utils } from '@govuk-pay/pay-js-commons'
-import { LIVE } from '@models/constants/go-live-stage'
 import { GatewayAccountCredentialFixture } from '@test/fixtures/gateway-account/gateway-account-credential.fixture'
 import { ADYEN } from '@models/constants/payment-providers'
 
@@ -27,7 +26,7 @@ const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
   }
 ).toGatewayAccount()
 const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
-  type: LIVE,
+  type: 'live',
   gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN })],
 }).toGatewayAccount()
 const TEMPLATE_PATH = 'simplified-account/settings/adyen-details/organisation-details'
