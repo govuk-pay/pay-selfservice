@@ -22,9 +22,15 @@ const serviceFixture = new ServiceFixture({
     telephoneNumber: TELEPHONE_NUMBER,
   }),
 })
-const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
-  type: 'live',
-}).toGatewayAccount()
+const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
+  PaymentProvider.STRIPE,
+  PaymentProvider.ADYEN,
+  [],
+  [],
+  {
+    type: 'live',
+  }
+).toGatewayAccount()
 const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
   gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN })],
@@ -37,8 +43,6 @@ const mockResponse = sinon.stub()
 const submitOrganisationDetails = sinon.stub().resolves()
 
 const TEMPLATE_PATH = 'simplified-account/settings/adyen-details/company-registration/company-registration-number'
-
-
 
 const VALID_SESSION: Partial<OrganisationDetailsSession> = {
   organisationName: 'Test Organisation',
@@ -58,7 +62,6 @@ const VALID_SESSION: Partial<OrganisationDetailsSession> = {
 
 describe('Controller: settings/adyen-details/organisation-details/company-registration/company-registration', () => {
   describe('A migrating service ', () => {
-
     const { res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/company-registration/company-registration.controller'
     )
@@ -250,7 +253,6 @@ describe('Controller: settings/adyen-details/organisation-details/company-regist
   })
 
   describe('An onboarding service', () => {
-
     const { res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/organisation-details/company-registration/company-registration.controller'
     )
