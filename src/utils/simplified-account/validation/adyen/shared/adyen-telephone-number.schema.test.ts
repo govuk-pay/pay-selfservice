@@ -5,8 +5,7 @@ import { fieldError, runValidation } from '@utils/simplified-account/validation/
 const NOT_EMPTY_MESSAGE = 'Enter a telephone number'
 const INVALID_MESSAGE = 'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
 
-const validate = (body: Record<string, unknown>) =>
-  runValidation(createPhoneNumberSchema('telephoneNumber'), body)
+const validate = (body: Record<string, unknown>) => runValidation(createPhoneNumberSchema('telephoneNumber'), body)
 
 describe('createPhoneNumberSchema', () => {
   describe('valid telephone numbers', () => {

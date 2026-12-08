@@ -1,9 +1,7 @@
 import { body, ValidationChain } from 'express-validator'
 import { isValidUrl } from '@utils/validation/server-side-form-validations'
 import { postcodeRegex } from '@utils/validation/postcode-validation'
-import {
-  createPhoneNumberSchema
-} from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
+import { createPhoneNumberSchema } from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
 
 const ORGANISATION_NAME_MAX_LENGTH = 100
 const ADDRESS_FIELD_MAX_LENGTH = 255

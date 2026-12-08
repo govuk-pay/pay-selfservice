@@ -1,4 +1,3 @@
-
 import { validationResult, ValidationChain } from 'express-validator'
 
 export const runValidation = async (chains: ValidationChain | ValidationChain[], body: Record<string, unknown>) => {
