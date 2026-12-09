@@ -98,7 +98,6 @@ describe('adyenDateSchema', () => {
       })
     })
 
-    //TODO: tests for messages
     describe('Using custom properties', () => {
       const sharedDateSchemaCustomProperties = createDateSchema({
         dateField: 'date-error-message',

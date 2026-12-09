@@ -1,4 +1,3 @@
-// validators/dateSchema.ts
 import { body, CustomValidator, Meta } from 'express-validator'
 import { DateTime } from 'luxon'
 
@@ -18,11 +17,7 @@ export interface DateSchemaOptions {
   }
 }
 
-export const createDateSchema = ({
-  dateField,
-  individualDateFields,
-  messages = {},
-}: DateSchemaOptions) => {
+export const createDateSchema = ({ dateField, individualDateFields, messages = {} }: DateSchemaOptions) => {
   const {
     allBlank = 'Enter a date',
     notReal = 'Date must be a real date',
