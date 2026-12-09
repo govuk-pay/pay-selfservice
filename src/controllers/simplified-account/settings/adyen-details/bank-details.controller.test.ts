@@ -38,17 +38,13 @@ const mockResponse = sinon.stub()
 const markTaskAsComplete = sinon.stub().resolves()
 const createBankDetails = sinon.stub().resolves()
 
-
-
 describe('Controller: settings/adyen-details/bank-details', () => {
   describe('A migrating service', () => {
-
     const { req, res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/bank-details.controller'
     )
       .withServiceExternalId(SERVICE_EXTERNAL_ID)
-      .withAccount(SWITCHING_GATEWAY_ACCOUNT
-      )
+      .withAccount(SWITCHING_GATEWAY_ACCOUNT)
       .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
       .withStubs({
         '@utils/response': { response: mockResponse },
@@ -197,13 +193,11 @@ describe('Controller: settings/adyen-details/bank-details', () => {
   })
 
   describe('An onboarding service', () => {
-
     const { res, call, nextRequest } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/bank-details.controller'
     )
       .withServiceExternalId(SERVICE_EXTERNAL_ID)
-      .withAccount(ONBOARDING_GATEWAY_ACCOUNT
-      )
+      .withAccount(ONBOARDING_GATEWAY_ACCOUNT)
       .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
       .withStubs({
         '@utils/response': { response: mockResponse },
@@ -264,4 +258,3 @@ describe('Controller: settings/adyen-details/bank-details', () => {
     })
   })
 })
-

@@ -28,7 +28,7 @@ const getIndexPath = (req: ServiceRequest<unknown>) => {
 
 function get(req: ServiceRequest, res: ServiceResponse) {
   return response(req, res, 'simplified-account/settings/adyen-details/bank-details', {
-    backLink: getIndexPath(req)
+    backLink: getIndexPath(req),
   })
 }
 
@@ -40,7 +40,9 @@ export interface CreateBankDetailsBody {
 async function post(req: ServiceRequest<CreateBankDetailsBody>, res: ServiceResponse) {
   const { account } = req
   const isProviderSwitchEnabled = account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled ? account.getSwitchingCredential().externalId : account.getCurrentCredential()?.externalId
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
 
   for (const validation of ADYEN_BANK_DETAILS_VALIDATIONS) {
     await validation.run(req)
@@ -57,16 +59,14 @@ async function post(req: ServiceRequest<CreateBankDetailsBody>, res: ServiceResp
       },
       sortCode: req.body.sortCode,
       accountNumber: req.body.accountNumber,
-      backLink: getIndexPath(req)
+      backLink: getIndexPath(req),
     })
   }
 
   await createBankDetails(req.body, req.service.externalId, req.account.type, credentialId!)
   await markTaskAsComplete(req.service.externalId, req.account.type, credentialId!, 'bankDetails')
 
-  return res.redirect(
-    getIndexPath(req)
-  )
+  return res.redirect(getIndexPath(req))
 }
 
 export { get, post }
