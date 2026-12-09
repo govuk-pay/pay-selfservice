@@ -95,7 +95,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.bankDetails.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -116,7 +118,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.responsiblePerson.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -137,7 +141,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.director.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
