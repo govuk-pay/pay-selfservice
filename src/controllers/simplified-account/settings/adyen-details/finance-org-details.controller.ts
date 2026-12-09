@@ -44,9 +44,7 @@ export interface FinanceOrgDetailsBody {
 async function post(req: ServiceRequest<FinanceOrgDetailsBody>, res: ServiceResponse) {
   const { account } = req
   const isProviderSwitchEnabled = account.providerSwitchEnabled
-  const credential = isProviderSwitchEnabled
-    ? account.getSwitchingCredential()
-    : account.getCurrentCredential()
+  const credential = isProviderSwitchEnabled ? account.getSwitchingCredential() : account.getCurrentCredential()
   const organisationLegalEntityId = credential!.credentials.legalEntityId
 
   if (!organisationLegalEntityId) {
@@ -76,12 +74,7 @@ async function post(req: ServiceRequest<FinanceOrgDetailsBody>, res: ServiceResp
     organisationLegalEntityId
   )
 
-  await markTaskAsComplete(
-    req.service.externalId,
-    req.account.type,
-    credential!.externalId,
-    'sizeOfOrganisation'
-  )
+  await markTaskAsComplete(req.service.externalId, req.account.type, credential!.externalId, 'sizeOfOrganisation')
 
   return res.redirect(getIndexPath(req))
 }

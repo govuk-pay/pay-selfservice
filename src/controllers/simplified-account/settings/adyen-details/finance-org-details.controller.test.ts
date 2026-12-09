@@ -9,7 +9,7 @@ import paths from '@root/paths'
 import { CredentialFixture } from '@test/fixtures/gateway-account/credential.fixture'
 import { expect } from 'chai'
 import { GatewayAccountCredentialFixture } from '@test/fixtures/gateway-account/gateway-account-credential.fixture'
-import { ADYEN } from '@models/constants/payment-providers'
+import { ADYEN, STRIPE } from '@models/constants/payment-providers'
 
 const SERVICE_EXTERNAL_ID = 'service123abc'
 const SERVICE_TYPE = 'live'
@@ -19,8 +19,8 @@ const serviceFixture = new ServiceFixture({
 const ORGANISATION_LEGAL_ENTITY_ID = 'LE_ORG_123'
 
 const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
-  PaymentProvider.STRIPE,
-  PaymentProvider.ADYEN,
+  STRIPE,
+  ADYEN,
   [],
   [{ credentials: CredentialFixture.forAdyen({ legalEntityId: ORGANISATION_LEGAL_ENTITY_ID }) }],
   {
@@ -29,7 +29,12 @@ const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
 ).toGatewayAccount()
 const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
-  gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN, credentials: CredentialFixture.forAdyen({ legalEntityId: ORGANISATION_LEGAL_ENTITY_ID }) })],
+  gatewayAccountCredentials: [
+    new GatewayAccountCredentialFixture({
+      paymentProvider: ADYEN,
+      credentials: CredentialFixture.forAdyen({ legalEntityId: ORGANISATION_LEGAL_ENTITY_ID }),
+    }),
+  ],
 }).toGatewayAccount()
 
 const mockResponse = sinon.stub()
@@ -42,8 +47,7 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
       '@controllers/simplified-account/settings/adyen-details/finance-org-details.controller'
     )
       .withServiceExternalId(SERVICE_EXTERNAL_ID)
-      .withAccount(SWITCHING_GATEWAY_ACCOUNT
-      )
+      .withAccount(SWITCHING_GATEWAY_ACCOUNT)
       .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
       .withStubs({
         '@utils/response': { response: mockResponse },
@@ -84,8 +88,8 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
         beforeEach(() => {
           nextRequest({
             account: GatewayAccountFixture.forSwitchingPsp(
-              PaymentProvider.STRIPE,
-              PaymentProvider.ADYEN,
+              STRIPE,
+              ADYEN,
               [],
               [{ credentials: CredentialFixture.forAdyen({ legalEntityId: null }) }],
               {
@@ -106,8 +110,8 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
         beforeEach(() => {
           nextRequest({
             account: GatewayAccountFixture.forSwitchingPsp(
-              PaymentProvider.STRIPE,
-              PaymentProvider.ADYEN,
+              STRIPE,
+              ADYEN,
               [],
               [{ credentials: CredentialFixture.forAdyen({ legalEntityId: ORGANISATION_LEGAL_ENTITY_ID }) }],
               {
@@ -249,8 +253,7 @@ describe('Controller: settings/adyen-details/finance-org-details', () => {
       '@controllers/simplified-account/settings/adyen-details/finance-org-details.controller'
     )
       .withServiceExternalId(SERVICE_EXTERNAL_ID)
-      .withAccount(ONBOARDING_GATEWAY_ACCOUNT
-      )
+      .withAccount(ONBOARDING_GATEWAY_ACCOUNT)
       .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
       .withStubs({
         '@utils/response': { response: mockResponse },
