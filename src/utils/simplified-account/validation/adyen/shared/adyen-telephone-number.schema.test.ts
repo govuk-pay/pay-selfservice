@@ -1,6 +1,6 @@
 import { expect } from 'chai'
 import { createPhoneNumberSchema } from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
-import { fieldError, runValidation } from '@utils/simplified-account/validation/adyen/shared/test-utils'
+import { fieldError, runValidation } from '@test/test-helpers/test-utils'
 
 const NOT_EMPTY_MESSAGE = 'Enter a telephone number'
 const INVALID_MESSAGE = 'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
