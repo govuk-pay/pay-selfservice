@@ -15,9 +15,18 @@ import { Message } from '@utils/types/express/Message'
 
 const logger = createLogger(__filename)
 
-async function get(req: ServiceRequest, res: ServiceResponse, next: NextFunction) {
+function getCredentialId(req: ServiceRequest<CompanyRegistrationBody>) {
   const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
+async function get(req: ServiceRequest, res: ServiceResponse, next: NextFunction) {
+  const credentialId = getCredentialId(req)
   const currentSession = OrganisationDetailsSession.extract(req)
   const key = 'public-sector-entity-confirmation'
 
@@ -47,7 +56,7 @@ async function get(req: ServiceRequest, res: ServiceResponse, next: NextFunction
           paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
           req.service.externalId,
           req.account.type,
-          switchingCredentialId
+          credentialId
         ),
         downloadLink,
         uploadField: GOV_ENTITY_DOC_FORM_FIELD_NAME,
@@ -59,8 +68,8 @@ async function get(req: ServiceRequest, res: ServiceResponse, next: NextFunction
 }
 
 async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceResponse) {
-  const { account, file } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const { file } = req
+  const credentialId = getCredentialId(req)
   const existingSession = OrganisationDetailsSession.extract(req)
 
   const validations = [
@@ -99,7 +108,7 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
           paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
           req.service.externalId,
           req.account.type,
-          switchingCredentialId
+          credentialId
         ),
         uploadField: GOV_ENTITY_DOC_FORM_FIELD_NAME,
       }
@@ -120,7 +129,7 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
     req.account,
     req.user.externalId,
     completeSession,
-    switchingCredentialId,
+    credentialId,
     encodedDocument
   ).then(() => {
     req.flash(
@@ -134,14 +143,21 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
 
   OrganisationDetailsSession.clear(req)
 
-  return res.redirect(
-    formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-      req.service.externalId,
-      req.account.type,
-      switchingCredentialId
-    )
-  )
+  const redirectPath = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
+
+  return res.redirect(redirectPath)
 }
 
 export { get, post }

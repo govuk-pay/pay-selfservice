@@ -5,9 +5,19 @@ import paths from '@root/paths'
 import { response } from '@utils/response'
 import { utils } from '@govuk-pay/pay-js-commons'
 
+function getCredentialId(req: ServiceRequest) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
 export function get(req: ServiceRequest, res: ServiceResponse) {
   const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const currentSession = OrganisationDetailsSession.extract(req)
 
   if (currentSession.isEmpty()) {
@@ -35,7 +45,7 @@ export function get(req: ServiceRequest, res: ServiceResponse) {
       paths.simplifiedAccount.settings.adyenDetails.organisationDetails.index,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId
     ),
     currentSession,
     fullAddress,
@@ -44,13 +54,14 @@ export function get(req: ServiceRequest, res: ServiceResponse) {
 
 export function post(req: ServiceRequest, res: ServiceResponse) {
   const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
+
   return res.redirect(
     formatServiceAndAccountPathsFor(
       paths.simplifiedAccount.settings.adyenDetails.organisationDetails.reasonForTakingPayments,
       req.service.externalId,
       account.type,
-      switchingCredentialId
+      credentialId
     )
   )
 }

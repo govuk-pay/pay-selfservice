@@ -1,3 +1,4 @@
+import enforceCredentialState from '@middleware/simplified-account/enforce-credential-state.middleware'
 import { requirePspOnboarding } from '@middleware/simplified-account/require-psp-onboarding.middleware'
 
 const multer = require('multer')
@@ -23,6 +24,7 @@ const paths = require('./paths')
 const serviceSettingsController = require('@controllers/simplified-account/settings')
 const servicesController = require('@controllers/simplified-account/services')
 const { STRIPE, WORLDPAY, ADYEN } = require('@models/constants/payment-providers')
+const { CREATED, ENTERED } = require('@models/constants/credential-state')
 const {
   GOV_ENTITY_DOC_FORM_FIELD_NAME,
 } = require('@controllers/simplified-account/settings/stripe-details/government-entity-document/constants')
@@ -1067,7 +1069,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.index,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.index.get
 )
@@ -1075,7 +1078,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.index,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.index.post
 )
@@ -1083,7 +1087,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.review.get
 )
@@ -1091,7 +1096,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.review.post
 )
@@ -1099,7 +1105,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.companyRegistration.has.get
 )
@@ -1107,7 +1114,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.companyRegistration.has.post
 )
@@ -1115,7 +1123,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.companyRegistration,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.companyRegistration.number.get
 )
@@ -1123,7 +1132,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.companyRegistration,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.companyRegistration.number.post
 )
@@ -1131,7 +1141,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.organisationRegistrationUpload,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.companyRegistration.upload.get
 )
@@ -1139,7 +1150,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.organisationRegistrationUpload,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   [
     upload.single(GOV_ENTITY_DOC_FORM_FIELD_NAME),
@@ -1150,7 +1162,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.registeredForVat.get
 )
@@ -1158,7 +1171,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.registeredForVat.post
 )
@@ -1166,7 +1180,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.vatRegistrationNumber.get
 )
@@ -1174,7 +1189,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.vatRegistrationNumber,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.vatRegistrationNumber.post
 )
@@ -1182,7 +1198,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.notRegisteredForVat.get
 )
@@ -1190,7 +1207,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.notRegisteredForVat,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.vatRegistration.notRegisteredForVat.post
 )
@@ -1198,7 +1216,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.reasonForTakingPayments,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.reasonForTakingPayments.get
 )
@@ -1206,7 +1225,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.organisationDetails.reasonForTakingPayments,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.organisationDetails.reasonForTakingPayments.post
 )

@@ -72,7 +72,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.sizeOfOrganisation.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -156,7 +158,11 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const status = TaskStatus.NOT_STARTED
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const canStart = Object.values(accountSetup.tasks).every((task) => task.status === 'COMPLETED')
+
+    // TODO update to be dynamic when connector tasks are updated - all others should be completed
+    const status = AdyenTask.checkStatus(false, true)
 
     return new AdyenTask(
       'Bank statement descriptors for your service',
@@ -279,5 +285,23 @@ export class AdyenTasks extends Tasks<AdyenTask> {
       completeOrganisationDetailsTasks,
       completeFinalTasks
     )
+  }
+
+  static forOnboarding(service: Service, gatewayAccount: GatewayAccount, accountSetup: AdyenAccountSetup) {
+    const currentCredential = gatewayAccount.getCurrentCredential()!
+
+    const confirmOrganisationTasks = [
+      AdyenTask.organisationDetailsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+    ]
+
+    const completeOrganisationDetailsTasks = [
+      AdyenTask.sizeOfOrganisationTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.bankDetailsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+
+      AdyenTask.responsiblePersonTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.serviceDirectorTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+      AdyenTask.statementDescriptorsTask(service, gatewayAccount, accountSetup, currentCredential.externalId),
+    ]
+    return new AdyenTasks(confirmOrganisationTasks, [], completeOrganisationDetailsTasks, [])
   }
 }

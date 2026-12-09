@@ -10,6 +10,18 @@ import { OrganisationDetailsBody, OrganisationDetailsSession } from './constants
 
 export function get(req: ServiceRequest, res: ServiceResponse) {
   const currentSession = OrganisationDetailsSession.extract(req)
+  const isProviderSwitchEnabled = req.account.providerSwitchEnabled
+  const backLink = isProviderSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   const organisationDetails = {
     organisationName: currentSession.organisationName ?? '',
@@ -27,17 +39,28 @@ export function get(req: ServiceRequest, res: ServiceResponse) {
     organisationDetails,
     hasCompanyRegistrationNumber: currentSession.hasCompanyRegistrationNumber ?? '',
     countries: utils.countries.govukFrontendFormatted(organisationDetails.addressCountry),
-    backLink: formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-      req.service.externalId,
-      req.account.type
-    ),
+    backLink,
   })
 }
 
 export async function post(req: ServiceRequest<OrganisationDetailsBody>, res: ServiceResponse) {
   const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const isProviderSwitchEnabled = req.account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  const backLink = isProviderSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   const existingSession = OrganisationDetailsSession.extract(req)
 
@@ -68,11 +91,7 @@ export async function post(req: ServiceRequest<OrganisationDetailsBody>, res: Se
       },
       hasCompanyRegistrationNumber: req.body.hasCompanyRegistrationNumber ?? '',
       countries: utils.countries.govukFrontendFormatted(req.body.addressCountry),
-      backLink: formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-        req.service.externalId,
-        req.account.type
-      ),
+      backLink,
     })
   }
 
@@ -95,7 +114,7 @@ export async function post(req: ServiceRequest<OrganisationDetailsBody>, res: Se
       paths.simplifiedAccount.settings.adyenDetails.organisationDetails.review,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId!
     )
   )
 }

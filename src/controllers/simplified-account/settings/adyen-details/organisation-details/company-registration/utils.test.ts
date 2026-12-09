@@ -5,6 +5,8 @@ import { OrganisationDetailsSession } from '../constants'
 import sinon from 'sinon'
 import proxyquire from 'proxyquire'
 import { MerchantDetailsFixture } from '@test/fixtures/service/merchant-details.fixture'
+import { GatewayAccountCredentialFixture } from '@test/fixtures/gateway-account/gateway-account-credential.fixture'
+import { ADYEN } from '@models/constants/payment-providers'
 
 const TELEPHONE_NUMBER = '01234 567890'
 const SERVICE = new ServiceFixture({
@@ -13,10 +15,21 @@ const SERVICE = new ServiceFixture({
     telephoneNumber: TELEPHONE_NUMBER,
   }),
 }).toService()
-const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
+const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
+  PaymentProvider.STRIPE,
+  PaymentProvider.ADYEN,
+  [],
+  [],
+  {
+    type: 'live',
+  }
+).toGatewayAccount()
+const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
+  gatewayAccountCredentials: [new GatewayAccountCredentialFixture({ paymentProvider: ADYEN })],
 }).toGatewayAccount()
-const CREDENTIAL_ID = GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+const SWITCHING_CREDENTIAL_ID = SWITCHING_GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+const ONBOARDING_CREDENTIAL_ID = ONBOARDING_GATEWAY_ACCOUNT.getActiveCredential()!.externalId
 const USER_EXTERNAL_ID = 'user123abc'
 const SESSION = new OrganisationDetailsSession({
   organisationName: 'Test Org',
@@ -45,54 +58,104 @@ describe('submitOrganisationDetails', () => {
   beforeEach(() => {
     sinon.resetHistory()
   })
-  it('should create Adyen legal entity and mark organisation details task as complete', async () => {
-    await submitOrganisationDetails(SERVICE, GATEWAY_ACCOUNT, USER_EXTERNAL_ID, SESSION, CREDENTIAL_ID)
+  describe('A migrating service', () => {
+    it('should create Adyen legal entity and mark organisation details task as complete', async () => {
+      await submitOrganisationDetails(
+        SERVICE,
+        SWITCHING_GATEWAY_ACCOUNT,
+        USER_EXTERNAL_ID,
+        SESSION,
+        SWITCHING_CREDENTIAL_ID
+      )
 
-    sinon.assert.calledOnceWithExactly(
-      createOrganisation,
-      SESSION,
-      SERVICE,
-      GATEWAY_ACCOUNT.type,
-      CREDENTIAL_ID,
-      USER_EXTERNAL_ID
-    )
+      sinon.assert.calledOnceWithExactly(
+        createOrganisation,
+        SESSION,
+        SERVICE,
+        SWITCHING_GATEWAY_ACCOUNT.type,
+        SWITCHING_CREDENTIAL_ID,
+        USER_EXTERNAL_ID
+      )
 
-    sinon.assert.calledOnceWithExactly(
-      setAdyenStoreId,
-      SERVICE.externalId,
-      GATEWAY_ACCOUNT.type,
-      CREDENTIAL_ID,
-      USER_EXTERNAL_ID,
-      'ST123'
-    )
+      sinon.assert.calledOnceWithExactly(
+        setAdyenStoreId,
+        SERVICE.externalId,
+        SWITCHING_GATEWAY_ACCOUNT.type,
+        SWITCHING_CREDENTIAL_ID,
+        USER_EXTERNAL_ID,
+        'ST123'
+      )
 
-    sinon.assert.calledOnceWithExactly(
-      markTaskAsComplete,
-      SERVICE.externalId,
-      GATEWAY_ACCOUNT.type,
-      CREDENTIAL_ID,
-      'organisationDetails'
-    )
+      sinon.assert.calledOnceWithExactly(
+        markTaskAsComplete,
+        SERVICE.externalId,
+        SWITCHING_GATEWAY_ACCOUNT.type,
+        SWITCHING_CREDENTIAL_ID,
+        'organisationDetails'
+      )
 
-    sinon.assert.callOrder(
-      getStripeStatementDescriptor,
-      createOrganisation,
-      createStore,
-      setAdyenStoreId,
-      markTaskAsComplete
-    )
+      sinon.assert.callOrder(
+        createOrganisation,
+        getStripeStatementDescriptor,
+        createStore,
+        setAdyenStoreId,
+        markTaskAsComplete
+      )
+    })
+
+    it('should create a store for the business line using the Stripe statement descriptor', async () => {
+      await submitOrganisationDetails(
+        SERVICE,
+        SWITCHING_GATEWAY_ACCOUNT,
+        USER_EXTERNAL_ID,
+        SESSION,
+        SWITCHING_CREDENTIAL_ID
+      )
+
+      sinon.assert.calledOnceWithExactly(getStripeStatementDescriptor, SWITCHING_GATEWAY_ACCOUNT)
+      sinon.assert.calledOnceWithExactly(createStore, {
+        businessLineId: 'BL123',
+        balanceAccountId: 'BA123',
+        serviceName: SERVICE.name,
+        statementDescriptor: 'TEST SERVICE',
+        organisationDetails: SESSION,
+      })
+    })
   })
 
-  it('should create a store for the business line using the Stripe statement descriptor', async () => {
-    await submitOrganisationDetails(SERVICE, GATEWAY_ACCOUNT, USER_EXTERNAL_ID, SESSION, CREDENTIAL_ID)
+  describe('An onboarding service', () => {
+    it('should create Adyen legal entity and mark organisation details task as complete', async () => {
+      await submitOrganisationDetails(
+        SERVICE,
+        ONBOARDING_GATEWAY_ACCOUNT,
+        USER_EXTERNAL_ID,
+        SESSION,
+        ONBOARDING_CREDENTIAL_ID
+      )
 
-    sinon.assert.calledOnceWithExactly(getStripeStatementDescriptor, GATEWAY_ACCOUNT)
-    sinon.assert.calledOnceWithExactly(createStore, {
-      businessLineId: 'BL123',
-      balanceAccountId: 'BA123',
-      serviceName: SERVICE.name,
-      statementDescriptor: 'TEST SERVICE',
-      organisationDetails: SESSION,
+      sinon.assert.calledOnceWithExactly(
+        createOrganisation,
+        SESSION,
+        SERVICE,
+        ONBOARDING_GATEWAY_ACCOUNT.type,
+        ONBOARDING_CREDENTIAL_ID,
+        USER_EXTERNAL_ID
+      )
+      sinon.assert.calledOnceWithExactly(
+        markTaskAsComplete,
+        SERVICE.externalId,
+        ONBOARDING_GATEWAY_ACCOUNT.type,
+        ONBOARDING_CREDENTIAL_ID,
+        'organisationDetails'
+      )
+
+      sinon.assert.callOrder(createOrganisation, markTaskAsComplete)
+    })
+
+    it('should not create a store or get Stipe statement descriptor', () => {
+      sinon.assert.notCalled(createStore)
+      sinon.assert.notCalled(setAdyenStoreId)
+      sinon.assert.notCalled(getStripeStatementDescriptor)
     })
   })
 })

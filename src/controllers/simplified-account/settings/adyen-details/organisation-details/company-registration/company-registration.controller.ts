@@ -8,9 +8,18 @@ import { ADYEN_COMPANY_REGISTRATION_NUMBER_VALIDATIONS } from '@utils/simplified
 import { validationResult } from 'express-validator'
 import formatValidationErrors from '@utils/simplified-account/format/format-validation-errors'
 
-function get(req: ServiceRequest, res: ServiceResponse) {
+function getCredentialId(req: ServiceRequest<CompanyRegistrationBody>) {
   const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
+function get(req: ServiceRequest, res: ServiceResponse) {
+  const credentialId = getCredentialId(req)
   const currentSession = OrganisationDetailsSession.extract(req)
 
   if (currentSession.isEmpty()) {
@@ -33,15 +42,14 @@ function get(req: ServiceRequest, res: ServiceResponse) {
         paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
         req.service.externalId,
         req.account.type,
-        switchingCredentialId
+        credentialId
       ),
     }
   )
 }
 
 async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const existingSession = OrganisationDetailsSession.extract(req)
 
   for (const validation of ADYEN_COMPANY_REGISTRATION_NUMBER_VALIDATIONS) {
@@ -66,7 +74,7 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
           paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
           req.service.externalId,
           req.account.type,
-          switchingCredentialId
+          credentialId
         ),
       }
     )
@@ -79,18 +87,25 @@ async function post(req: ServiceRequest<CompanyRegistrationBody>, res: ServiceRe
 
   OrganisationDetailsSession.set(req, completeSession)
 
-  await submitOrganisationDetails(req.service, req.account, req.user.externalId, completeSession, switchingCredentialId)
+  await submitOrganisationDetails(req.service, req.account, req.user.externalId, completeSession, credentialId)
 
   OrganisationDetailsSession.clear(req)
 
-  return res.redirect(
-    formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-      req.service.externalId,
-      req.account.type,
-      switchingCredentialId
-    )
-  )
+  const redirectPath = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type,
+        credentialId
+      )
+
+  return res.redirect(redirectPath)
 }
 
 export { get, post }

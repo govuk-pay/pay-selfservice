@@ -7,12 +7,24 @@ import { adyenDetailsSchema } from '@utils/simplified-account/validation/adyen-d
 import { validationResult } from 'express-validator'
 import formatValidationErrors from '@utils/simplified-account/format/format-validation-errors'
 
+function getCredentialId(req: ServiceRequest<NotRegisteredForVatBody>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
 function getBackLink(req: ServiceRequest<NotRegisteredForVatBody>) {
+  const credentialId = getCredentialId(req)
+
   return formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.registeredForVat,
     req.service.externalId,
     req.account.type,
-    req.account.getSwitchingCredential().externalId
+    credentialId
   )
 }
 
@@ -36,8 +48,7 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 }
 
 async function post(req: ServiceRequest<NotRegisteredForVatBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const existingSession = OrganisationDetailsSession.extract(req)
 
   const validations = [adyenDetailsSchema.notRegisteredForVat.validate]
@@ -65,7 +76,7 @@ async function post(req: ServiceRequest<NotRegisteredForVatBody>, res: ServiceRe
     paths.simplifiedAccount.settings.adyenDetails.organisationDetails.hasCompanyRegistration,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   OrganisationDetailsSession.set(req, existingSession, updatedSession)
