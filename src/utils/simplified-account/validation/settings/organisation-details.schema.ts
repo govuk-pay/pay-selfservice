@@ -1,7 +1,7 @@
 import { body, ValidationChain } from 'express-validator'
-import { invalidTelephoneNumber } from '@utils/telephone-number-utils'
 import { isValidUrl } from '@utils/validation/server-side-form-validations'
 import { postcodeRegex } from '@utils/validation/postcode-validation'
+import { createPhoneNumberSchema } from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
 
 const ORGANISATION_NAME_MAX_LENGTH = 100
 const ADDRESS_FIELD_MAX_LENGTH = 255
@@ -88,15 +88,6 @@ const organisationDetailsSchema = {
         .withMessage('Select a country'),
     },
   },
-  telephoneNumber: {
-    validate: body('telephoneNumber')
-      .trim()
-      .notEmpty()
-      .withMessage('Enter a telephone number')
-      .bail()
-      .custom((telephoneNumber: string) => !invalidTelephoneNumber(telephoneNumber))
-      .withMessage('Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'),
-  },
   organisationUrl: {
     validate: body('organisationUrl')
       .trim()
@@ -115,7 +106,7 @@ const ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   organisationDetailsSchema.organisationAddress.city.validate,
   organisationDetailsSchema.organisationAddress.postcode.validate,
   organisationDetailsSchema.organisationAddress.country.validate,
-  organisationDetailsSchema.telephoneNumber.validate,
+  ...createPhoneNumberSchema('telephoneNumber'),
   organisationDetailsSchema.organisationUrl.validate,
 ]
 

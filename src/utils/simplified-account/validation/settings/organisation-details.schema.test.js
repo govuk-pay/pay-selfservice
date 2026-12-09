@@ -285,33 +285,6 @@ describe('Organisation details Validation', () => {
     })
   })
 
-  describe('Telephone number validation', () => {
-    it('should pass with a valid telephone number', async () => {
-      await organisationDetailsSchema.telephoneNumber.validate.run(BASE_REQ)
-      expect(validationResult(BASE_REQ).isEmpty()).to.be.true
-    })
-
-    it('should fail with empty telephone number', async () => {
-      const invalidReq = {
-        body: Object.assign({}, BASE_REQ.body, { telephoneNumber: '' }),
-      }
-      await organisationDetailsSchema.telephoneNumber.validate.run(invalidReq)
-      const errors = validationResult(invalidReq)
-      expect(errors.array()[0].msg).to.equal('Enter a telephone number')
-    })
-
-    it('should fail with invalid telephone number', async () => {
-      const invalidReq = {
-        body: Object.assign({}, BASE_REQ.body, { telephoneNumber: 'not a phone number' }),
-      }
-      await organisationDetailsSchema.telephoneNumber.validate.run(invalidReq)
-      const errors = validationResult(invalidReq)
-      expect(errors.array()[0].msg).to.equal(
-        'Enter a telephone number, like 01632 960 001, 07700 900 982 or +44 0808 157 0192'
-      )
-    })
-  })
-
   describe('Organisaiton URL validation', () => {
     it('should pass with a valid URL', async () => {
       await organisationDetailsSchema.organisationUrl.validate.run(BASE_REQ)
