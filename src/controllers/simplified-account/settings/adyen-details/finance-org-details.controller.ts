@@ -18,8 +18,19 @@ const switchToAdyenPath = (req: ServiceRequest<unknown>) =>
     req.account.type
   )
 
+const adyenDetailsPath = (req: ServiceRequest<unknown>) =>
+  formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.adyenDetails.index,
+    req.service.externalId,
+    req.account.type
+  )
+
+const getIndexPath = (req: ServiceRequest<unknown>) => {
+  return req.account.providerSwitchEnabled ? switchToAdyenPath(req) : adyenDetailsPath(req)
+}
+
 function get(req: ServiceRequest, res: ServiceResponse) {
-  return response(req, res, TEMPLATE, { backLink: switchToAdyenPath(req) })
+  return response(req, res, TEMPLATE, { backLink: getIndexPath(req) })
 }
 
 export interface FinanceOrgDetailsBody {
@@ -32,8 +43,11 @@ export interface FinanceOrgDetailsBody {
 
 async function post(req: ServiceRequest<FinanceOrgDetailsBody>, res: ServiceResponse) {
   const { account } = req
-  const switchingCredential = account.getSwitchingCredential()
-  const organisationLegalEntityId = switchingCredential.credentials.legalEntityId
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credential = isProviderSwitchEnabled
+    ? account.getSwitchingCredential()
+    : account.getCurrentCredential()
+  const organisationLegalEntityId = credential!.credentials.legalEntityId
 
   if (!organisationLegalEntityId) {
     throw new Error('Cannot add finance org details: no Adyen legal entity ID on the switching credential')
@@ -53,7 +67,7 @@ async function post(req: ServiceRequest<FinanceOrgDetailsBody>, res: ServiceResp
       annualTurnover,
       employeeCount,
       financeDate: { financeDay, financeMonth, financeYear },
-      backLink: switchToAdyenPath(req),
+      backLink: getIndexPath(req),
     })
   }
 
@@ -65,11 +79,11 @@ async function post(req: ServiceRequest<FinanceOrgDetailsBody>, res: ServiceResp
   await markTaskAsComplete(
     req.service.externalId,
     req.account.type,
-    switchingCredential.externalId,
+    credential!.externalId,
     'sizeOfOrganisation'
   )
 
-  return res.redirect(switchToAdyenPath(req))
+  return res.redirect(getIndexPath(req))
 }
 
 export { get, post }
