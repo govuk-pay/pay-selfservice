@@ -45,4 +45,12 @@ describe('createPhoneNumberSchema', () => {
       })
     }
   })
+
+  it('should use custom error messages when provided', async () => {
+    const errors = await runValidation(
+      createPhoneNumberSchema('telephoneNumber', { errorMessages: { notEmpty: 'Enter a work telephone number' } }),
+      {}
+    )
+    expect(errors.array()).to.deep.equal([fieldError('telephoneNumber', 'Enter a work telephone number', '')])
+  })
 })
