@@ -150,10 +150,6 @@ describe('submitOrganisationDetails', () => {
       )
 
       sinon.assert.callOrder(createOrganisation, markTaskAsComplete)
-
-      sinon.assert.notCalled(createStore)
-      sinon.assert.notCalled(setAdyenStoreId)
-      sinon.assert.notCalled(getStripeStatementDescriptor)
     })
 
     it('should not create a store or get Stipe statement descriptor', () => {
