@@ -1,6 +1,5 @@
 import ControllerTestBuilder from '@test/test-helpers/simplified-account/controllers/ControllerTestBuilder.class'
 import { GatewayAccountFixture } from '@test/fixtures/gateway-account/gateway-account.fixture'
-import { PaymentProvider } from '@models/constants/payment-provider'
 import { UserFixture } from '@test/fixtures/user/user.fixture'
 import { ServiceFixture } from '@test/fixtures/service/service.fixture'
 import sinon from 'sinon'
