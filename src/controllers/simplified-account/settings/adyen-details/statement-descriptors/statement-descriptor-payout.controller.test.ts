@@ -9,14 +9,23 @@ import { expect } from 'chai'
 import paths from '@root/paths'
 import _ from 'lodash'
 import { FROM_REVIEW_QUERY_PARAM } from './constants'
+import { GatewayAccountCredentialFixture } from '@test/fixtures/gateway-account/gateway-account-credential.fixture'
+import { ADYEN } from '@models/constants/payment-providers'
+import { CredentialFixture } from '@test/fixtures/gateway-account/credential.fixture'
 
 const SERVICE_EXTERNAL_ID = 'service123abc'
 const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
+const GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
+  gatewayAccountCredentials: [
+    new GatewayAccountCredentialFixture({
+      paymentProvider: ADYEN,
+      credentials: CredentialFixture.forAdyen(),
+    }),
+  ],
 }).toGatewayAccount()
 
 const mockResponse = sinon.stub()
@@ -78,7 +87,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/payout', () =>
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.user,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           ),
         })
       })
@@ -91,7 +100,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/payout', () =>
           paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
           SERVICE_EXTERNAL_ID,
           SERVICE_TYPE,
-          GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+          GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
         )
 
         sinon.assert.match(context, {
@@ -127,7 +136,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/payout', () =>
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           ),
         })
       })
@@ -160,7 +169,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/payout', () =>
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           )
         )
       })
