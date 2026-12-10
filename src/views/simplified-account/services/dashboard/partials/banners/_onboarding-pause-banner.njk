@@ -1,0 +1,22 @@
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% if accountStatus.paymentProvider === 'stripe' and not accountStatus.isSwitching %}
+  {% set html %}
+    <p class="govuk-notification-banner__heading">
+      You won’t be able to make a new service live between 18 December and the week starting 18 January
+    </p>
+    <p class="govuk-body">
+      We’re pausing onboarding for new services because GOV.UK Pay is moving to a new payment service provider.
+    </p>
+    <p class="govuk-body">
+      If you can, we recommend waiting until the pause is over to create any new services and make them live - that way
+      you’ll go live with the new payments service provider and avoid having to go through the process twice.
+    </p>
+  {% endset %}
+
+  {{
+    govukNotificationBanner({
+      html: html
+    })
+  }}
+{% endif %}
