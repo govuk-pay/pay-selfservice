@@ -13,64 +13,70 @@ const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
+const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
+  type: 'live',
+}).toGatewayAccount()
+const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
 }).toGatewayAccount()
 
 const mockResponse = sinon.stub()
 
-const { nextRequest, res, call } = new ControllerTestBuilder(
-  '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-personal-details.controller'
-)
-  .withServiceExternalId(SERVICE_EXTERNAL_ID)
-  .withAccount(GATEWAY_ACCOUNT)
-  .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
-  .withStubs({
-    '@utils/response': { response: mockResponse },
-  })
-  .build()
-
 describe('Controller: settings/adyen-details/responsible-person/responsible-person', () => {
-  describe('get', () => {
-    describe('with valid session data', () => {
-      beforeEach(async () => {
-        const currentSession: Partial<ResponsiblePersonSession> = {
-          firstName: 'Sam',
-          lastName: 'Person',
-          dobDay: '25',
-          dobMonth: '12',
-          dobYear: '1970',
-        }
+  describe('A migrating service', () => {
 
-        nextRequest({
-          session: {
-            pageData: {
-              responsiblePerson: currentSession,
+    const { nextRequest, res, call } = new ControllerTestBuilder(
+      '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-personal-details.controller'
+    )
+      .withServiceExternalId(SERVICE_EXTERNAL_ID)
+      .withAccount(SWITCHING_GATEWAY_ACCOUNT)
+      .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
+      .withStubs({
+        '@utils/response': { response: mockResponse },
+      })
+      .build()
+
+    describe('get', () => {
+      describe('with valid session data', () => {
+        beforeEach(async () => {
+          const currentSession: Partial<ResponsiblePersonSession> = {
+            firstName: 'Sam',
+            lastName: 'Person',
+            dobDay: '25',
+            dobMonth: '12',
+            dobYear: '1970',
+          }
+
+          nextRequest({
+            session: {
+              pageData: {
+                responsiblePerson: currentSession,
+              },
             },
-          },
+          })
+
+          await call('get')
         })
 
-        await call('get')
-      })
+        it('should call the response function with the template path', () => {
+          mockResponse.should.have.been.calledOnce
+          mockResponse.should.have.been.calledWith(
+            sinon.match.any,
+            sinon.match.any,
+            'simplified-account/settings/adyen-details/responsible-person/personal-details'
+          )
+        })
 
-      it('should call the response function with the template path', () => {
-        mockResponse.should.have.been.calledOnce
-        mockResponse.should.have.been.calledWith(
-          sinon.match.any,
-          sinon.match.any,
-          'simplified-account/settings/adyen-details/responsible-person/personal-details'
-        )
-      })
-
-      it('should call the response method with the backLink', () => {
-        mockResponse.should.have.been.calledOnce
-        const context = mockResponse.firstCall.lastArg as { backLink: string }
-        sinon.assert.match(context, {
-          backLink: formatServiceAndAccountPathsFor(
-            paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-            SERVICE_EXTERNAL_ID,
-            SERVICE_TYPE
-          ),
+        it('should call the response method with the backLink', () => {
+          mockResponse.should.have.been.calledOnce
+          const context = mockResponse.firstCall.lastArg as { backLink: string }
+          sinon.assert.match(context, {
+            backLink: formatServiceAndAccountPathsFor(
+              paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+              SERVICE_EXTERNAL_ID,
+              SERVICE_TYPE
+            ),
+          })
         })
       })
     })
@@ -104,7 +110,7 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
               paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.address,
               SERVICE_EXTERNAL_ID,
               SERVICE_TYPE,
-              GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+              SWITCHING_GATEWAY_ACCOUNT.getSwitchingCredential().externalId
             )
           )
         })
@@ -148,6 +154,56 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
               dob: { dobDay: '31', dobMonth: '04', dobYear: '2002' },
             })
           )
+        })
+      })
+    })
+  })
+
+  describe('An onboarding service', () => {
+
+    const { nextRequest, call } = new ControllerTestBuilder(
+      '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-personal-details.controller'
+    )
+      .withServiceExternalId(SERVICE_EXTERNAL_ID)
+      .withAccount(ONBOARDING_GATEWAY_ACCOUNT)
+      .withUser(UserFixture.asServiceAdmin([serviceFixture]).toUser())
+      .withStubs({
+        '@utils/response': { response: mockResponse },
+      })
+      .build()
+
+    describe('get', () => {
+      describe('with valid session data', () => {
+        beforeEach(async () => {
+          const currentSession: Partial<ResponsiblePersonSession> = {
+            firstName: 'Sam',
+            lastName: 'Person',
+            dobDay: '25',
+            dobMonth: '12',
+            dobYear: '1970',
+          }
+
+          nextRequest({
+            session: {
+              pageData: {
+                responsiblePerson: currentSession,
+              },
+            },
+          })
+
+          await call('get')
+        })
+
+        it('should call the response method with the backLink', () => {
+          mockResponse.should.have.been.calledOnce
+          const context = mockResponse.firstCall.lastArg as { backLink: string }
+          sinon.assert.match(context, {
+            backLink: formatServiceAndAccountPathsFor(
+              paths.simplifiedAccount.settings.adyenDetails.index,
+              SERVICE_EXTERNAL_ID,
+              SERVICE_TYPE
+            ),
+          })
         })
       })
     })
