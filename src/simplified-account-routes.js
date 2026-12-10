@@ -1351,7 +1351,6 @@ simplifiedAccount.post(
   serviceSettingsController.adyenDetails.statementDescriptors.checkYourAnswers.post
 )
 
-
 // stripe details
 const stripeDetailsPath = paths.simplifiedAccount.settings.stripeDetails
 const stripeDetailsRouter = new Router({ mergeParams: true }).use(

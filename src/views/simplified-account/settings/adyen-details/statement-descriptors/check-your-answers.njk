@@ -3,9 +3,9 @@
 {% set settingsPageTitle = "Check your answers" %}
 
 {% block settingsContent %}
-<h1 class="govuk-heading-l">{{ settingsPageTitle }}</h1>
+  <h1 class="govuk-heading-l">{{ settingsPageTitle }}</h1>
 
-{{
+  {{
     govukSummaryList({
       rows: [
         {
@@ -46,15 +46,20 @@
     })
   }}
 
-<form id="statement-descriptors-check-your-answers-form" action="{{ formActionPath }}" method="post"
-  class="govuk-!-margin-top-4" novalidate>
-  <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
+  <form
+    id="statement-descriptors-check-your-answers-form"
+    action="{{ formActionPath }}"
+    method="post"
+    class="govuk-!-margin-top-4"
+    novalidate
+  >
+    <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
 
-  {{
+    {{
       govukButton({
         text: "Confirm and continue",
         id: "statement-descriptors-confirm"
       })
     }}
-</form>
+  </form>
 {% endblock %}
