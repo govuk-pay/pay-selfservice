@@ -1,6 +1,12 @@
 import { body, CustomValidator, Meta } from 'express-validator'
 import { DateTime } from 'luxon'
 
+const defaultMessages = {
+  allBlank: 'Enter a date',
+  notReal: 'Date must be a real date',
+  inFuture: 'Date must be today or in the past',
+}
+
 export interface DateFieldNames {
   day: string
   month: string
@@ -18,14 +24,10 @@ export interface DateSchemaOptions {
 }
 
 export const createDateSchema = ({ dateField, individualDateFields, messages = {} }: DateSchemaOptions) => {
-  const {
-    allBlank = 'Enter a date',
-    notReal = 'Date must be a real date',
-    inFuture = 'Date must be today or in the past',
-  } = messages
+  const { allBlank, notReal, inFuture } = { ...defaultMessages, ...messages }
 
   const readParts = (meta: Meta) => {
-    const body = (meta.req.body ?? {}) as Record<string, unknown>
+    const body = (meta.req.body ?? {}) as Record<string, string | undefined>
     return {
       day: body[individualDateFields.day],
       month: body[individualDateFields.month],
@@ -35,56 +37,60 @@ export const createDateSchema = ({ dateField, individualDateFields, messages = {
 
   const toDateTime = (meta: Meta): DateTime => {
     const { day, month, year } = readParts(meta)
-    const [d, m, y] = [day, month, year].map(Number)
-    return DateTime.fromObject({ day: d, month: m, year: y })
+
+    return DateTime.fromObject({
+      day: Number(day),
+      month: Number(month),
+      year: Number(year),
+    })
   }
 
-  const notAllBlank: CustomValidator = (_value, meta) =>
+  const isDatePartsPresent: CustomValidator = (_value, meta) =>
     Object.values(readParts(meta)).some((part) => Boolean(part?.toString().trim()))
 
   const isRealDate: CustomValidator = (_value, meta) => toDateTime(meta).isValid
 
-  const isNotInFuture: CustomValidator = (_value, meta) => toDateTime(meta) <= DateTime.now()
+  const isDateInThePast: CustomValidator = (_value, meta) => toDateTime(meta) <= DateTime.now()
 
   const datePart = (name: string, label: string) =>
-    body(name).if(notAllBlank).trim().notEmpty().withMessage(`Date must include a ${label}`).bail()
+    body(name).if(isDatePartsPresent).trim().notEmpty().withMessage(`Date must include a ${label}`).bail()
 
-  const day = {
+  const dayValidation = {
     validate: datePart(individualDateFields.day, 'day')
       .isInt({ min: 1, max: 31 })
       .withMessage('Day must be a number between 1 and 31'),
   }
 
-  const month = {
+  const monthValidation = {
     validate: datePart(individualDateFields.month, 'month')
       .isInt({ min: 1, max: 12 })
       .withMessage('Month must be a number between 1 and 12'),
   }
 
-  const year = {
+  const yearValidation = {
     validate: datePart(individualDateFields.year, 'year')
       .matches(/^\d{4}$/)
       .withMessage('Year must include 4 numbers'),
   }
 
   const date = body(dateField)
-    .custom(notAllBlank)
+    .custom(isDatePartsPresent)
     .withMessage(allBlank)
     .bail()
-    .if(day.validate)
-    .if(month.validate)
-    .if(year.validate)
+    .if(dayValidation.validate)
+    .if(monthValidation.validate)
+    .if(yearValidation.validate)
     .custom(isRealDate)
     .withMessage(notReal)
     .bail()
-    .custom(isNotInFuture)
+    .custom(isDateInThePast)
     .withMessage(inFuture)
 
   return {
     date: { validate: date },
-    day,
-    month,
-    year,
-    all: [day.validate, month.validate, year.validate, date],
+    day: dayValidation,
+    month: monthValidation,
+    year: yearValidation,
+    all: [dayValidation.validate, monthValidation.validate, yearValidation.validate, date],
   }
 }
