@@ -101,6 +101,20 @@ describe('Error handler middleware', () => {
     sinon.assert.calledWithMatch(res.render, 'error', expectedMessage)
   })
 
+  it('should render error page with status code 400 if error is SyntaxError', () => {
+    const messageText = 'Unexpected token \'t\', "test" is not valid JSON'
+    const err = new SyntaxError(messageText)
+    const expectedMessage = {
+      message: messageText,
+    }
+    errorHandler(err, req, res, null)
+    sinon.assert.notCalled(next)
+    sinon.assert.calledOnce(res.status)
+    sinon.assert.calledWith(res.status, 400)
+    sinon.assert.calledOnce(res.render)
+    sinon.assert.calledWithMatch(res.render, 'error', expectedMessage)
+  })
+
   it('should render error page with status code 500 if error is general handled error', () => {
     const err = new Error('something went wrong')
     errorHandler(err, req, res, null)
@@ -178,6 +192,16 @@ describe('Error handler middleware', () => {
       errorHandler(err, reqWithSessionData, res, null)
 
       const expectedMessage = 'ExpiredInviteError handled: Invite has expired. Rendering error page'
+      sinon.assert.calledWith(infoLoggerSpy, expectedMessage)
+      sinon.assert.notCalled(sentrySpy)
+    })
+
+    it('should log at info level for SyntaxError', () => {
+      const messageText = 'Unexpected token \'t\', "test" is not valid JSON'
+      const err = new SyntaxError(messageText)
+      errorHandler(err, reqWithSessionData, res, null)
+
+      const expectedMessage = `SyntaxError handled: ${messageText}. Rendering error page`
       sinon.assert.calledWith(infoLoggerSpy, expectedMessage)
       sinon.assert.notCalled(sentrySpy)
     })
