@@ -5,13 +5,13 @@ import paths from '@root/paths'
 import { FROM_REVIEW_QUERY_PARAM, AdyenStatementDescriptorsSession } from './constants'
 
 function get(req: ServiceRequest, res: ServiceResponse) {
-  const switchingCredentialId = req.account.getSwitchingCredential().externalId
+  const credentialId = req.account.getCurrentCredential()!.externalId
   const currentSession = AdyenStatementDescriptorsSession.extract(req)
 
   if (currentSession.userDescriptor === undefined || currentSession.payoutDescriptor === undefined) {
     return res.redirect(
       formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        paths.simplifiedAccount.settings.adyenDetails.index,
         req.service.externalId,
         req.account.type
       )
@@ -24,28 +24,28 @@ function get(req: ServiceRequest, res: ServiceResponse) {
     paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.user + '?' + fromReviewQueryString,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   const payoutDescriptorLink = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout + '?' + fromReviewQueryString,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   const backLink = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   const formActionPath = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
     req.service.externalId,
     req.account.type,
-    switchingCredentialId
+    credentialId
   )
 
   return response(req, res, 'simplified-account/settings/adyen-details/statement-descriptors/check-your-answers', {
@@ -62,7 +62,7 @@ function post(req: ServiceRequest, res: ServiceResponse) {
 
   return res.redirect(
     formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+      paths.simplifiedAccount.settings.adyenDetails.index,
       req.service.externalId,
       req.account.type
     )

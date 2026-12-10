@@ -5,10 +5,10 @@ import paths from '@root/paths'
 import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/format-service-and-account-paths-for'
 
 function get(req: ServiceRequest, res: ServiceResponse) {
-  const credentialId = req.account.getSwitchingCredential().externalId
+  const credentialId = req.account.getCurrentCredential()!.externalId
 
-  const switchToAdyenPath = formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+  const adyenDetailsPath = formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.adyenDetails.index,
     req.service.externalId,
     req.account.type
   )
@@ -32,7 +32,7 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 
   const userDescriptor = currentSession.userDescriptor ?? ''
 
-  const backLink = comingFromReview ? reviewPath : switchToAdyenPath
+  const backLink = comingFromReview ? reviewPath : adyenDetailsPath
 
   const formActionPath = userDescriptorPath + (comingFromReview ? '?' + FROM_REVIEW_QUERY_PARAM + '=true' : '')
 
@@ -44,7 +44,7 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 }
 
 function post(req: ServiceRequest<UserDescriptorBody>, res: ServiceResponse) {
-  const credentialId = req.account.getSwitchingCredential().externalId
+  const credentialId = req.account.getCurrentCredential()!.externalId
 
   const payoutPath = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
