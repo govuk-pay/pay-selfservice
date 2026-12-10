@@ -40,11 +40,8 @@ const mockResponse = sinon.stub()
 const markTaskAsComplete = sinon.stub().resolves()
 const createServiceDirector = sinon.stub()
 
-
-
 describe('Controller: settings/adyen-details/service-director/service-director-check-your-answers', () => {
   describe('A migrating service', () => {
-
     const { nextRequest, res, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/service-director/service-director-check-your-answers.controller'
     )
@@ -234,7 +231,6 @@ describe('Controller: settings/adyen-details/service-director/service-director-c
   })
 
   describe('An onboarding service', () => {
-
     const { nextRequest, res, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/service-director/service-director-check-your-answers.controller'
     )

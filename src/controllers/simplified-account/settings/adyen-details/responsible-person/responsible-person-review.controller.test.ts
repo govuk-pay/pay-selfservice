@@ -43,7 +43,6 @@ const createResponsiblePerson = sinon.stub()
 
 describe('Controller: settings/adyen-details/responsible-person/responsible-person-review', () => {
   describe('A migrating service', () => {
-
     const { nextRequest, res, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-review.controller'
     )
@@ -155,7 +154,6 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
       })
     })
 
-
     describe('post', () => {
       const currentSession: Partial<ResponsiblePersonSession> = {
         firstName: 'Sam',
@@ -262,7 +260,6 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
   })
 
   describe('An onboarding service', () => {
-
     const { nextRequest, res, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-review.controller'
     )

@@ -13,9 +13,15 @@ const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
-  type: 'live',
-}).toGatewayAccount()
+const SWITCHING_GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
+  PaymentProvider.STRIPE,
+  PaymentProvider.ADYEN,
+  [],
+  [],
+  {
+    type: 'live',
+  }
+).toGatewayAccount()
 const ONBOARDING_GATEWAY_ACCOUNT = GatewayAccountFixture.forAdyen({
   type: 'live',
 }).toGatewayAccount()
@@ -24,7 +30,6 @@ const mockResponse = sinon.stub()
 
 describe('Controller: settings/adyen-details/responsible-person/responsible-person', () => {
   describe('A migrating service', () => {
-
     const { nextRequest, res, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-personal-details.controller'
     )
@@ -160,7 +165,6 @@ describe('Controller: settings/adyen-details/responsible-person/responsible-pers
   })
 
   describe('An onboarding service', () => {
-
     const { nextRequest, call } = new ControllerTestBuilder(
       '@controllers/simplified-account/settings/adyen-details/responsible-person/responsible-person-personal-details.controller'
     )
