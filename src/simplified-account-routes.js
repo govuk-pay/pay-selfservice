@@ -967,28 +967,32 @@ simplifiedAccount.get(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.financeOrgDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.financeOrgDetails.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.financeOrgDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.financeOrgDetails.post
 )
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.bankDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.bankDetails.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.bankDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.bankDetails.post
 )
