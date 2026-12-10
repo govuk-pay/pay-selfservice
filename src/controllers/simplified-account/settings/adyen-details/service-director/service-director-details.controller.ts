@@ -18,19 +18,18 @@ function getCredentialId(req: ServiceRequest<unknown>) {
   return credentialId!
 }
 
-
 function getBackLink(req: ServiceRequest<unknown>) {
   const adyenIndexLink = req.account.providerSwitchEnabled
     ? formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-      req.service.externalId,
-      req.account.type
-    )
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
     : formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.index,
-      req.service.externalId,
-      req.account.type
-    )
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   const reviewLink = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
@@ -39,10 +38,7 @@ function getBackLink(req: ServiceRequest<unknown>) {
     getCredentialId(req)
   )
 
-  const backPath =
-    req.query[FROM_REVIEW_QUERY_PARAM] === 'true'
-      ? reviewLink
-      : adyenIndexLink
+  const backPath = req.query[FROM_REVIEW_QUERY_PARAM] === 'true' ? reviewLink : adyenIndexLink
 
   return backPath
 }
