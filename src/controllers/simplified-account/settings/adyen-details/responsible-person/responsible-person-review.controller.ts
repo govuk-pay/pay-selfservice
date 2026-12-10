@@ -17,14 +17,17 @@ function getCredentialId(req: ServiceRequest<unknown>) {
 }
 
 function getAdyenIndexLink(req: ServiceRequest<unknown>) {
-  return req.account.providerSwitchEnabled ? formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-    req.service.externalId,
-    req.account.type
-  ) : formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.adyenDetails.index,
-    req.service.externalId,
-    req.account.type)
+  return req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 }
 
 function get(req: ServiceRequest, res: ServiceResponse) {
@@ -94,8 +97,7 @@ async function post(req: ServiceRequest, res: ServiceResponse) {
   // call connector to mark the task as complete
   await markTaskAsComplete(req.service.externalId, req.account.type, credentialId, 'responsiblePerson')
 
-  return res.redirect(getAdyenIndexLink(req)
-  )
+  return res.redirect(getAdyenIndexLink(req))
 }
 
 export { get, post }

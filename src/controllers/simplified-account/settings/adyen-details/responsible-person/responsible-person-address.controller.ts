@@ -29,14 +29,17 @@ function getCredentialId(req: ServiceRequest<unknown>) {
 
 function get(req: ServiceRequest, res: ServiceResponse) {
   const currentSession = ResponsiblePersonSession.extract(req)
-  const adyenIndexLink = req.account.providerSwitchEnabled ? formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-    req.service.externalId,
-    req.account.type
-  ) : formatServiceAndAccountPathsFor(
-    paths.simplifiedAccount.settings.adyenDetails.index,
-    req.service.externalId,
-    req.account.type)
+  const adyenIndexLink = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+        req.service.externalId,
+        req.account.type
+      )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
 
   if (currentSession.isEmpty()) {
     return res.redirect(adyenIndexLink)
