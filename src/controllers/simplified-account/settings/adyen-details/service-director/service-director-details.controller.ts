@@ -8,14 +8,43 @@ import { formatValidationErrors } from '@utils/simplified-account/format'
 import { transformDateOfBirthErrors } from '@utils/simplified-account/format/transform-date-of-birth-errors'
 import { ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS } from '@utils/simplified-account/validation/adyen/adyen-service-director-details.schema'
 
+function getCredentialId(req: ServiceRequest<unknown>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
+
 function getBackLink(req: ServiceRequest<unknown>) {
-  const switchingCredentialId = req.account.getSwitchingCredential().externalId
+  const adyenIndexLink = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
+      paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+      req.service.externalId,
+      req.account.type
+    )
+    : formatServiceAndAccountPathsFor(
+      paths.simplifiedAccount.settings.adyenDetails.index,
+      req.service.externalId,
+      req.account.type
+    )
+
+  const reviewLink = formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
+    req.service.externalId,
+    req.account.type,
+    getCredentialId(req)
+  )
+
   const backPath =
     req.query[FROM_REVIEW_QUERY_PARAM] === 'true'
-      ? paths.simplifiedAccount.settings.adyenDetails.serviceDirector.checkYourAnswers
-      : paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index
+      ? reviewLink
+      : adyenIndexLink
 
-  return formatServiceAndAccountPathsFor(backPath, req.service.externalId, req.account.type, switchingCredentialId)
+  return backPath
 }
 
 function get(req: ServiceRequest, res: ServiceResponse) {
@@ -32,10 +61,8 @@ function get(req: ServiceRequest, res: ServiceResponse) {
     dobYear: currentSession.dobYear ?? '',
   }
 
-  const backLink = getBackLink(req)
-
   return response(req, res, 'simplified-account/settings/adyen-details/service-director/details', {
-    backLink,
+    backLink: getBackLink(req),
     name,
     dob,
     email: currentSession.email ?? '',
@@ -52,8 +79,7 @@ interface ServiceDirectorDetailsBody {
 }
 
 async function post(req: ServiceRequest<ServiceDirectorDetailsBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const currentSession = ServiceDirectorSession.extract(req)
 
   for (const validation of ADYEN_SERVICE_DIRECTOR_DETAILS_VALIDATIONS) {
@@ -98,7 +124,7 @@ async function post(req: ServiceRequest<ServiceDirectorDetailsBody>, res: Servic
       paths.simplifiedAccount.settings.adyenDetails.serviceDirector.address,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId
     )
   )
 }
