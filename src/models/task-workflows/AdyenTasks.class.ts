@@ -5,7 +5,7 @@ import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/fo
 import paths from '@root/paths'
 import Service from '@models/service/Service.class'
 import GatewayAccount from '@models/gateway-account/GatewayAccount.class'
-import { AdyenAccountSetup } from '@models/gateway-account/AdyenAccountSetup.class'
+import { AdyenAccountSetup, AdyenAccountSetupTask, AdyenAccountSetupTaskName } from '@models/gateway-account/AdyenAccountSetup.class'
 import GatewayAccountCredential from '@models/gateway-account-credential/GatewayAccountCredential.class'
 import { PaymentProvider } from '@models/constants/payment-provider'
 import { isAccountHolderVerified } from '@services/adyen-details.service'
@@ -164,11 +164,10 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const canStart = Object.values(accountSetup.tasks).every((task) => task.status === 'COMPLETED')
 
-    // TODO update to be dynamic when connector tasks are updated - all others should be completed
-    const status = AdyenTask.checkStatus(false, true)
+    const onboardingTasks = Object.fromEntries(Object.entries(accountSetup.tasks).filter(([taskName]) => taskName !== 'legalTerms'))
+    const canStart = Object.values(onboardingTasks).every((task) => task.status === 'COMPLETED')
+    const status = AdyenTask.checkStatus(false, canStart)
 
     return new AdyenTask(
       'Bank statement descriptors for your service',
