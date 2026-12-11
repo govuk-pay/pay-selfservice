@@ -5,7 +5,7 @@ import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/fo
 import paths from '@root/paths'
 import Service from '@models/service/Service.class'
 import GatewayAccount from '@models/gateway-account/GatewayAccount.class'
-import { AdyenAccountSetup, AdyenAccountSetupTask, AdyenAccountSetupTaskName } from '@models/gateway-account/AdyenAccountSetup.class'
+import { AdyenAccountSetup } from '@models/gateway-account/AdyenAccountSetup.class'
 import GatewayAccountCredential from '@models/gateway-account-credential/GatewayAccountCredential.class'
 import { PaymentProvider } from '@models/constants/payment-provider'
 import { isAccountHolderVerified } from '@services/adyen-details.service'
