@@ -164,8 +164,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-
-    const onboardingTasks = Object.fromEntries(Object.entries(accountSetup.tasks).filter(([taskName]) => taskName !== 'legalTerms'))
+    const onboardingTasks = Object.fromEntries(
+      Object.entries(accountSetup.tasks).filter(([taskName]) => taskName !== 'legalTerms')
+    )
     const canStart = Object.values(onboardingTasks).every((task) => task.status === 'COMPLETED')
     const status = AdyenTask.checkStatus(false, canStart)
 
