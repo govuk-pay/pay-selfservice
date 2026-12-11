@@ -15,12 +15,9 @@ const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
-  STRIPE, ADYEN, [], [],
-  {
-    type: 'live',
-  }
-).toGatewayAccount()
+const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(STRIPE, ADYEN, [], [], {
+  type: 'live',
+}).toGatewayAccount()
 
 const mockResponse = sinon.stub()
 
