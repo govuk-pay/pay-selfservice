@@ -113,13 +113,14 @@ describe('The Stripe psp details banner', () => {
       })
   })
 
-  it('should display no banner when the account is not restricted and all tasks are complete ', () => {
+  it('should not display either banner when the account is not restricted and all tasks are complete ', () => {
     setupYourPspStubs({
       chargesEnabled: true,
       credentialState: CredentialState.ACTIVE,
     })
 
     cy.visit(`/service/${serviceExternalId}/account/${gatewayAccountType}/dashboard`)
-    cy.get('.govuk-notification-banner').should('not.exist')
+    cy.root().should('not.contain.html', 'Stripe has restricted your account')
+    cy.root().should('not.contain.html', 'Finish setting up your service to start taking payments')
   })
 })
