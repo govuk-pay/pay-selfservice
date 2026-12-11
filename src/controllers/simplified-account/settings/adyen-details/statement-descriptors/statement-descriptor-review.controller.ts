@@ -3,6 +3,7 @@ import { response } from '@utils/response'
 import formatServiceAndAccountPathsFor from '@utils/simplified-account/format/format-service-and-account-paths-for'
 import paths from '@root/paths'
 import { FROM_REVIEW_QUERY_PARAM, AdyenStatementDescriptorsSession } from './constants'
+import { createStore } from '@services/adyen-details.service'
 
 function get(req: ServiceRequest, res: ServiceResponse) {
   const credentialId = req.account.getCurrentCredential()!.externalId
@@ -57,7 +58,16 @@ function get(req: ServiceRequest, res: ServiceResponse) {
   })
 }
 
-function post(req: ServiceRequest, res: ServiceResponse) {
+async function post(req: ServiceRequest, res: ServiceResponse) {
+
+
+  await createStore(
+    ...storeDetails,
+    businessLineId: businessLine.id,
+    balanceAccountId: balanceAccount.id,
+    serviceName: service.name,
+    organisationDetails: session,)
+
   AdyenStatementDescriptorsSession.clear(req)
 
   return res.redirect(
