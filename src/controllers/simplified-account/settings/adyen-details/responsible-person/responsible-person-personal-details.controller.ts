@@ -16,37 +16,21 @@ export interface ResponsiblePersonPersonalDetailsBody {
   dobYear: string
 }
 
-function getCredentialId(req: ServiceRequest<unknown>) {
-  const { account } = req
-  const isProviderSwitchEnabled = account.providerSwitchEnabled
-  const credentialId = isProviderSwitchEnabled
-    ? account.getSwitchingCredential().externalId
-    : account.getCurrentCredential()?.externalId
-
-  return credentialId!
-}
-
 function getBackLink(req: ServiceRequest<unknown>) {
-  const adyenIndexLink = req.account.providerSwitchEnabled
-    ? formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
-        req.service.externalId,
-        req.account.type
-      )
-    : formatServiceAndAccountPathsFor(
-        paths.simplifiedAccount.settings.adyenDetails.index,
-        req.service.externalId,
-        req.account.type
-      )
+  const switchToAdyenLink = formatServiceAndAccountPathsFor(
+    paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+    req.service.externalId,
+    req.account.type
+  )
 
   const reviewLink = formatServiceAndAccountPathsFor(
     paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
     req.service.externalId,
     req.account.type,
-    getCredentialId(req)
+    req.account.getSwitchingCredential().externalId
   )
 
-  return req.query[FROM_REVIEW_QUERY_PARAM] === 'true' ? reviewLink : adyenIndexLink
+  return req.query[FROM_REVIEW_QUERY_PARAM] === 'true' ? reviewLink : switchToAdyenLink
 }
 
 function get(req: ServiceRequest, res: ServiceResponse) {
@@ -71,7 +55,8 @@ function get(req: ServiceRequest, res: ServiceResponse) {
 }
 
 async function post(req: ServiceRequest<ResponsiblePersonPersonalDetailsBody>, res: ServiceResponse) {
-  const credentialId = getCredentialId(req)
+  const { account } = req
+  const switchingCredentialId = account.getSwitchingCredential().externalId
   const currentSession = ResponsiblePersonSession.extract(req)
 
   for (const validation of ADYEN_RESPONSIBLE_PERSON_PERSONAL_DETAILS_VALIDATIONS) {
@@ -115,7 +100,7 @@ async function post(req: ServiceRequest<ResponsiblePersonPersonalDetailsBody>, r
       paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.address,
       req.service.externalId,
       req.account.type,
-      credentialId
+      switchingCredentialId
     )
   )
 }
