@@ -62,7 +62,7 @@ function post(req: ServiceRequest, res: ServiceResponse) {
 
   return res.redirect(
     formatServiceAndAccountPathsFor(
-      paths.simplifiedAccount.settings.adyenDetails.index,
+      paths.simplifiedAccount.settings.adyenDetails.confirmation,
       req.service.externalId,
       req.account.type
     )

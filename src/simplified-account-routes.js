@@ -965,6 +965,14 @@ simplifiedAccount.get(
   pspSwitchRedirect
 )
 simplifiedAccount.get(
+  paths.simplifiedAccount.settings.adyenDetails.confirmation,
+  enforceLiveAccountOnly,
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
+  permission('stripe-account-details:update'),
+  serviceSettingsController.adyenDetails.confirmation.get,
+)
+simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.financeOrgDetails,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
