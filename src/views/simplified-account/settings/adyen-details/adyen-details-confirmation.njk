@@ -9,20 +9,20 @@
 
 {% block settingsContent %}
 
-{% call govukPanel({
-  titleText: settingsPageTitle
-}) %}
-Adyen is checking your organisation's details.
+  {%
+    call govukPanel({
+      titleText: settingsPageTitle
+    })
+  %}
+    Adyen is checking your organisation's details.
+  {% endcall %}
 
-{% endcall %}
+  <h2 class="govuk-heading-m">What happens next</h2>
 
-<h2 class="govuk-heading-m">What happens next</h2>
-
-<p class="govuk-body">
-  Adyen will check the information you provide. If there is a problem with the information you’ve provided, we’ll email
-  you. <br />
-  <br />
-  When the checks are complete, your service will be live and you can start taking payments from paying users.
-</p>
-
+  <p class="govuk-body">
+    Adyen will check the information you provide. If there is a problem with the information you’ve provided, we’ll
+    email you. <br />
+    <br />
+    When the checks are complete, your service will be live and you can start taking payments from paying users.
+  </p>
 {% endblock %}

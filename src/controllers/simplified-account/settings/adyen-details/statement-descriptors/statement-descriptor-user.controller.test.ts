@@ -1,6 +1,5 @@
 import ControllerTestBuilder from '@test/test-helpers/simplified-account/controllers/ControllerTestBuilder.class'
 import { GatewayAccountFixture } from '@test/fixtures/gateway-account/gateway-account.fixture'
-import { PaymentProvider } from '@models/constants/payment-provider'
 import { UserFixture } from '@test/fixtures/user/user.fixture'
 import { ServiceFixture } from '@test/fixtures/service/service.fixture'
 import sinon, { SinonSpyCall } from 'sinon'
@@ -9,15 +8,19 @@ import paths from '@root/paths'
 import { FROM_REVIEW_QUERY_PARAM } from './constants'
 import { expect } from 'chai'
 import _ from 'lodash'
+import { STRIPE, ADYEN } from '@models/constants/payment-providers'
 
 const SERVICE_EXTERNAL_ID = 'service123abc'
 const SERVICE_TYPE = 'live'
 const serviceFixture = new ServiceFixture({
   externalId: SERVICE_EXTERNAL_ID,
 })
-const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(PaymentProvider.STRIPE, PaymentProvider.ADYEN, [], [], {
-  type: 'live',
-}).toGatewayAccount()
+const GATEWAY_ACCOUNT = GatewayAccountFixture.forSwitchingPsp(
+  STRIPE, ADYEN, [], [],
+  {
+    type: 'live',
+  }
+).toGatewayAccount()
 
 const mockResponse = sinon.stub()
 
@@ -50,10 +53,10 @@ describe('Controller: settings/adyen-details/statement-descriptor/user', () => {
       const context = mockResponse.firstCall.lastArg as { backLink: string }
       sinon.assert.match(context, {
         backLink: formatServiceAndAccountPathsFor(
-          paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
+          paths.simplifiedAccount.settings.adyenDetails.index,
           SERVICE_EXTERNAL_ID,
           SERVICE_TYPE,
-          GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+          GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
         ),
       })
     })
@@ -85,7 +88,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/user', () => {
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           ),
         })
       })
@@ -99,7 +102,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/user', () => {
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.user,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           ) +
           '?' +
           FROM_REVIEW_QUERY_PARAM +
@@ -138,7 +141,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/user', () => {
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           )
         )
       })
@@ -174,7 +177,7 @@ describe('Controller: settings/adyen-details/statement-descriptor/user', () => {
             paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
             SERVICE_EXTERNAL_ID,
             SERVICE_TYPE,
-            GATEWAY_ACCOUNT.getSwitchingCredential().externalId
+            GATEWAY_ACCOUNT.getCurrentCredential()!.externalId
           )
         )
       })
