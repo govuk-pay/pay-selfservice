@@ -965,6 +965,14 @@ simplifiedAccount.get(
   pspSwitchRedirect
 )
 simplifiedAccount.get(
+  paths.simplifiedAccount.settings.adyenDetails.confirmation,
+  enforceLiveAccountOnly,
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
+  permission('stripe-account-details:update'),
+  serviceSettingsController.adyenDetails.confirmation.get
+)
+simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.financeOrgDetails,
   enforceLiveAccountOnly,
   enforcePaymentProviderType(ADYEN),
@@ -999,56 +1007,64 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.index,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.index.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.index,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.index.post
 )
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.address,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.address.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.address,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.address.post
 )
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.contactDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.contactDetails.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.contactDetails,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.contactDetails.post
 )
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.checkYourAnswers.get
 )
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.responsiblePerson.checkYourAnswers.post
 )
@@ -1238,7 +1254,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.details,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.details.get
 )
@@ -1246,7 +1263,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.details,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.details.post
 )
@@ -1254,7 +1272,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.address,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.address.get
 )
@@ -1262,7 +1281,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.address,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.address.post
 )
@@ -1270,7 +1290,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.checkYourAnswers.get
 )
@@ -1278,18 +1299,17 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.serviceDirector.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.serviceDirector.checkYourAnswers.post
 )
 
-/*
-These routes are not currently required and should be inaccesible, but will be in the future
-
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.user,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.user.get
 )
@@ -1297,7 +1317,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.user,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.user.post
 )
@@ -1305,7 +1326,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.payout.get
 )
@@ -1313,7 +1335,8 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.payout,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.payout.post
 )
@@ -1321,7 +1344,8 @@ simplifiedAccount.post(
 simplifiedAccount.get(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.checkYourAnswers.get
 )
@@ -1329,11 +1353,11 @@ simplifiedAccount.get(
 simplifiedAccount.post(
   paths.simplifiedAccount.settings.adyenDetails.statementDescriptors.checkYourAnswers,
   enforceLiveAccountOnly,
-  restrictToSwitchingAccount(ADYEN),
+  enforcePaymentProviderType(ADYEN),
+  enforceCredentialState([CREATED, ENTERED]),
   permission('stripe-account-details:update'),
   serviceSettingsController.adyenDetails.statementDescriptors.checkYourAnswers.post
 )
-  */
 
 // stripe details
 const stripeDetailsPath = paths.simplifiedAccount.settings.stripeDetails

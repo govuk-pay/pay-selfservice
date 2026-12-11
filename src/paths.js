@@ -309,6 +309,7 @@ module.exports = {
       },
       adyenDetails: {
         index: '/settings/adyen-details/',
+        confirmation: '/settings/adyen-details/confirmation',
         responsiblePerson: {
           index: '/settings/adyen-details/:credentialId/responsible-person/details',
           address: '/settings/adyen-details/:credentialId/responsible-person/address',
