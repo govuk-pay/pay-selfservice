@@ -1,8 +1,8 @@
 import { body, ValidationChain } from 'express-validator'
-import { isValidUrl } from '@utils/validation/server-side-form-validations'
 import { createEmailSchema } from './shared/adyen-email.schema'
 import { createPhoneNumberSchema } from '@utils/simplified-account/validation/adyen/shared/adyen-telephone-number.schema'
 import { createAddressSchema } from './shared/adyen-address.schema'
+import { createWebsiteSchema } from './shared/adyen-website.schema'
 
 const ORGANISATION_NAME_MIN_LENGTH = 3
 const ORGANISATION_NAME_MAX_LENGTH = 100
@@ -30,22 +30,13 @@ const adyenOrganisationDetailsSchema = {
       .matches(/^[^<>|]*$/) // no '<' or '>' or '|' characters
       .withMessage('You cannot use any of the following characters < > | in the organisation name'),
   },
-  website: {
-    validate: body('website')
-      .trim()
-      .notEmpty()
-      .withMessage('Enter a website address')
-      .bail()
-      .custom(isValidUrl)
-      .withMessage('Enter a valid website address'),
-  },
 }
 
 const ADYEN_ORGANISATION_DETAILS_VALIDATIONS: ValidationChain[] = [
   adyenOrganisationDetailsSchema.organisationName.validate,
   ...createAddressSchema('address', { includeCountry: true }),
   ...createPhoneNumberSchema('telephoneNumber'),
-  adyenOrganisationDetailsSchema.website.validate,
+  ...createWebsiteSchema('website'),
   ...createEmailSchema('email', {
     errorMessages: { notEmpty: 'Enter an email address', isEmail: 'Enter a valid email address' },
   }),
