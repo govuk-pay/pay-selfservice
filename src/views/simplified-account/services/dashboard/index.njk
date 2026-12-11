@@ -5,9 +5,7 @@
 {% set fullWidth = true %}
 
 {% block serviceContent %}
-  <h1 class="govuk-heading-l page-title">
-    {{ servicePageTitle }}
-  </h1>
+  <h1 class="govuk-heading-l page-title"> {{ servicePageTitle }} </h1>
 
   {% if accountStatus.disabled %}
     {% include "./partials/banners/_account-disabled-banner.njk" %}
