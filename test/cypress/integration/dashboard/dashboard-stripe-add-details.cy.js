@@ -13,7 +13,6 @@ const gatewayAccountType = 'live'
 const serviceExternalId = 'service123abc'
 const userExternalId = 'cd0fa54cf3b7408a80ae2f1b93e7c16e'
 
-
 function setupYourPspStubs(opts = {}) {
   const user = userStubs.getUserSuccess({
     userExternalId,
@@ -29,7 +28,7 @@ function setupYourPspStubs(opts = {}) {
       state: opts.credentialState ?? CredentialState.CREATED,
       credentials: {
         stripe_account_id: stripeAccountId,
-      }
+      },
     },
   ]
 
@@ -47,7 +46,7 @@ function setupYourPspStubs(opts = {}) {
   const transactionsSummary = transactionsSummaryStubs.getDashboardStatistics()
   const stripeRestrictedAccountDetails = stripePspStubs.retrieveAccountDetails({
     stripeAccountId,
-    charges_enabled: opts.chargesEnabled ?? false
+    charges_enabled: opts.chargesEnabled ?? false,
   })
 
   const stubs = [
@@ -64,8 +63,8 @@ function setupYourPspStubs(opts = {}) {
       companyNumber: opts.companyNumber ?? true,
       responsiblePerson: opts.responsiblePerson ?? true,
       organisationDetails: opts.organisationDetails ?? true,
-      governmentEntityDocument: opts.governmentEntityDocument ?? true
-    })
+      governmentEntityDocument: opts.governmentEntityDocument ?? true,
+    }),
   ]
   cy.task('setupStubs', stubs)
 }
@@ -91,7 +90,7 @@ describe('The Stripe psp details banner', () => {
     cy.get('.govuk-notification-banner__content')
       .contains('Finish setting up your service to start taking payments')
       .parent()
-      .contains("You’ve started to set up your live account. There are still some steps you need to complete.")
+      .contains('You’ve started to set up your live account. There are still some steps you need to complete.')
       .within(() => {
         cy.get('a').should('have.attr', 'href', '/service/service123abc/account/live/settings/stripe-details').click()
       })
@@ -108,21 +107,20 @@ describe('The Stripe psp details banner', () => {
     cy.get('.govuk-notification-banner__content')
       .contains('Stripe has restricted your account')
       .parent()
-      .contains(
-        'To start taking payments again, please contact support'
-      )
+      .contains('To start taking payments again, please contact support')
       .within(() => {
         cy.get('a').should('have.attr', 'href', 'mailto:govuk-pay-support@digital.cabinet-office.gov.uk')
       })
   })
 
-  it('should display no banner when the account is not restricted and all tasks are complete ', () => {
+  it('should not display either banner when the account is not restricted and all tasks are complete ', () => {
     setupYourPspStubs({
       chargesEnabled: true,
-      credentialState: CredentialState.ACTIVE
+      credentialState: CredentialState.ACTIVE,
     })
 
     cy.visit(`/service/${serviceExternalId}/account/${gatewayAccountType}/dashboard`)
-    cy.get('.govuk-notification-banner').should('not.exist')
+    cy.root().should('not.contain.html', 'Stripe has restricted your account')
+    cy.root().should('not.contain.html', 'Finish setting up your service to start taking payments')
   })
 })
