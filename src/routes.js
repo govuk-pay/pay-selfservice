@@ -41,6 +41,7 @@ const forgotPasswordController = require('./controllers/forgotten-password.contr
 const myProfileController = require('@controllers/user/my-profile/my-profile.controller')
 const registerController = require('./controllers/subscribe-service.controller')
 const createServiceController = require('./controllers/create-service/create-service.controller')
+const pauseServiceController = require('./controllers/create-service/pause.controller')
 const selectOrgTypeController = require('./controllers/create-service/select-organisation-type/select-organisation-type.controller')
 const inviteValidationController = require('./controllers/invite-validation.controller')
 const twoFactorAuthController = require('./controllers/user/two-factor-auth')
@@ -171,6 +172,7 @@ module.exports.bind = function (app) {
   // My services
   app.get(services.index, userIsAuthorised, homeController.myServices.get)
   app.get(services.create.index, userIsAuthorised, createServiceController.get)
+  app.get(services.create.pause, userIsAuthorised, pauseServiceController.get)
   app.post(services.create.index, userIsAuthorised, createServiceController.post)
   app.post(services.create.selectOrgType, userIsAuthorised, selectOrgTypeController.post)
   app.get(services.create.selectOrgType, userIsAuthorised, selectOrgTypeController.get)
