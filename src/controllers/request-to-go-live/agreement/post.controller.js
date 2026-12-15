@@ -83,8 +83,7 @@ module.exports = async (req, res, next) => {
         tags: ['govuk_pay_support'],
         message: createZendeskMessage(messageOpts),
       }
-      console.log(`Zendesk ticket has been created: ${zendeskOpts}`)
-      // await zendeskClient.createTicket(zendeskOpts)
+      await zendeskClient.createTicket(zendeskOpts)
       const updatedService = await updateCurrentGoLiveStage(
         req.service.externalId,
         stages[req.service.currentGoLiveStage]
