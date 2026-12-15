@@ -380,6 +380,7 @@ module.exports = {
     create: {
       index: '/services/create',
       selectOrgType: '/services/create/select-org-type',
+      pause: '/services/create/pause',
     },
   },
   index: '/',
