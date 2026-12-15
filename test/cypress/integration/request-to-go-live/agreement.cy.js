@@ -156,7 +156,7 @@ describe('Request to go live: agreement', () => {
       )
 
       cy.get('#request-to-go-live-agreement-form > button').should('exist')
-      cy.get('#request-to-go-live-agreement-form > button').should('contain', 'Continue')
+      cy.get('#request-to-go-live-agreement-form > button').should('contain', 'Accept and continue')
 
       cy.log('Check that an error is displayed when checkbox is not checked')
       cy.get('#request-to-go-live-agreement-form > button').click()
