@@ -4,7 +4,8 @@
 {% set heading = "Read and accept Adyen’s legal terms" if displayAdyenPspAgreement else "Read and accept our legal terms" %}
 
 {% block pageTitle %}
-  {{ heading }} - Request a live account - {{ currentService.name }} - GOV.UK Pay
+  {{ heading }}
+  - Request a live account - {{ currentService.name }} - GOV.UK Pay
 {% endblock %}
 
 {% block mainContent %}
@@ -21,8 +22,8 @@
     <span id="request-to-go-live-current-step" class="govuk-caption-l">Step 3 of 3</span>
 
     {% if displayAdyenPspAgreement %}
-    <h1 class="govuk-heading-l">{{ heading }}</h1>
-    {% include './partials/_adyen-legal-terms.njk' %}
+      <h1 class="govuk-heading-l">{{ heading }}</h1>
+      {% include './partials/_adyen-legal-terms.njk' %}
       <form
         id="request-to-go-live-agreement-form"
         method="post"
