@@ -40,9 +40,9 @@ describe('Controller: createService, Method: post', () => {
       },
     })
     mockUserService.assignServiceRole = sinon.stub().resolves()
+    const addServiceCtrl = getController(mockResponses, mockServiceService, mockUserService)
 
     beforeEach(async () => {
-      const addServiceCtrl = getController(mockResponses, mockServiceService, mockUserService)
       req = {
         user: { externalId: '38475y38q4758ow4' },
         session: {
@@ -54,27 +54,39 @@ describe('Controller: createService, Method: post', () => {
             },
           },
         },
-        body: {
-          'select-org-type': 'central',
-        },
         flash: sinon.spy(),
       }
       initialiseSpies()
-      await addServiceCtrl.post(req, res, next)
     })
 
-    it('should redirect to newly created service dashboard', () => {
+    it('when org type = central, should redirect to newly created service dashboard', async () => {
+      req.body = {
+        'select-org-type': 'central',
+      }
+
+      await addServiceCtrl.post(req, res, next)
       sinon.assert.calledWith(mockServiceService.createService, SERVICE_NAME, WELSH_SERVICE_NAME, 'central')
       sinon.assert.calledWith(mockUserService.assignServiceRole, '38475y38q4758ow4', 'def456', 'admin')
       sinon.assert.calledWith(req.flash, 'messages', {
         state: 'success',
         icon: '&check;',
-        heading: "We’ve created your service.",
+        heading: 'We’ve created your service.',
       })
       expect(res.redirect.called).to.equal(true)
       expect(res.redirect.args[0][0]).to.equal(
         formatServiceAndAccountPathsFor(paths.simplifiedAccount.dashboard.index, 'def456', 'test')
       )
+    })
+
+    // TEMP - Stripe onboarding pause, to be update once we have Adyen onboarding
+    it(`when org type = local, should redircet to 'pause onboading' page`, async () => {
+      req.body = {
+        'select-org-type': 'local',
+      }
+
+      await addServiceCtrl.post(req, res, next)
+
+      sinon.assert.calledWith(res.redirect, paths.services.create.pause)
     })
   })
 
