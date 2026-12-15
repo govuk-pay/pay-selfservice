@@ -5,6 +5,7 @@ import * as serviceDirector from './service-director'
 import * as organisationDetails from './organisation-details'
 import * as statementDescriptors from './statement-descriptors'
 import * as financeOrgDetails from './finance-org-details.controller'
+import * as confirmation from './adyen-details-confirmation.controller'
 import { get } from './adyen-details.controller'
 
 export {
@@ -16,4 +17,5 @@ export {
   organisationDetails,
   statementDescriptors,
   financeOrgDetails,
+  confirmation,
 }

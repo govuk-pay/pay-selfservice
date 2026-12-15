@@ -1,0 +1,28 @@
+{% extends "../settings-layout.njk" %}
+{% from "macro/spinner.njk" import spinner %}
+{% from "macro/task-list.njk" import taskList %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "macro/task-list.njk" import taskList %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+
+{% set settingsPageTitle = "Details sent successfully" %}
+
+{% block settingsContent %}
+
+  {%
+    call govukPanel({
+      titleText: settingsPageTitle
+    })
+  %}
+    Adyen is checking your organisation's details.
+  {% endcall %}
+
+  <h2 class="govuk-heading-m">What happens next</h2>
+
+  <p class="govuk-body">
+    Adyen will check the information you provide. If there is a problem with the information you’ve provided, we’ll
+    email you. <br />
+    <br />
+    When the checks are complete, your service will be live and you can start taking payments from paying users.
+  </p>
+{% endblock %}
