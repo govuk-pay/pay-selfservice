@@ -46,7 +46,6 @@ const inviteValidationController = require('./controllers/invite-validation.cont
 const twoFactorAuthController = require('./controllers/user/two-factor-auth')
 const feedbackController = require('./controllers/feedback')
 const requestToGoLiveIndexController = require('./controllers/request-to-go-live/index')
-const requestToGoLiveOrganisationNameController = require('./controllers/request-to-go-live/organisation-name')
 const requestToGoLiveOrganisationAddressController = require('./controllers/request-to-go-live/organisation-address')
 const requestToGoLiveChooseHowToProcessPaymentsController = require('./controllers/request-to-go-live/choose-how-to-process-payments')
 const requestToGoLiveChooseTakesPaymentsOverPhoneController = require('./controllers/request-to-go-live/choose-takes-payments-over-phone')
