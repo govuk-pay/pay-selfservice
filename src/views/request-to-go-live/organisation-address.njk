@@ -27,13 +27,35 @@
     }}
 
     <span id="request-to-go-live-current-step" class="govuk-caption-l">Step 1 of 3</span>
-    <h1 class="govuk-heading-l">Enter your organisation’s contact details</h1>
+    <h1 class="govuk-heading-l">Enter your organisation’s details</h1>
     <p class="govuk-body govuk-!-margin-bottom-6"
       >Your payment pages will automatically display this information. You can change the details later if needed.</p
     >
 
     <form id="request-to-go-live-organisation-address-form" method="post" data-cy="form" novalidate>
       <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
+
+      {{
+        govukInput({
+          value: name,
+          label: {
+            text: "Organisation name",
+            classes: "govuk-label--m",
+            attributes: { 'data-cy': 'label-organisation-name' }
+          },
+          hint: {
+            text: "Enter the full name of your organisation, not your local office or individual department. Only use acronyms that are widely understood, like NHS.",
+            attributes: { 'data-cy': 'hint-organisation-name' }
+          },
+          errorMessage: { text: errors['merchant-name'] } if errors['merchant-name'] else false,
+          id: "merchant-name",
+          name: "merchant-name",
+          classes: "govuk-!-width-two-thirds",
+          autocomplete: "organization",
+          spellcheck: false,
+          attributes: { 'data-cy': 'input-organisation-name' }
+        })
+      }}
 
       {%
         call govukFieldset({

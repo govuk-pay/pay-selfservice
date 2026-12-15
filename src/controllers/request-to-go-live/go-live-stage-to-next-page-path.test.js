@@ -29,14 +29,6 @@ describe('go-live-stage-to-next-page-path tests', () => {
     })
   })
 
-  describe('should return "organisation-name" path', () => {
-    const path = '/request-to-go-live/organisation-name'
-
-    it('should resolve NOT_STARTED stage correctly', () => {
-      expect(goLiveStageToNextPagePath[goLiveStage.NOT_STARTED]).to.equal(path)
-    })
-  })
-
   describe('should return "organisation-address" path', () => {
     const path = '/request-to-go-live/organisation-address'
 

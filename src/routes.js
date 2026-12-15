@@ -294,16 +294,6 @@ module.exports.bind = function (app) {
   )
   service.post(requestToGoLive.index, permission('go-live-stage:update'), requestToGoLiveIndexController.post)
   service.get(
-    requestToGoLive.organisationName,
-    permission('go-live-stage:update'),
-    requestToGoLiveOrganisationNameController.get
-  )
-  service.post(
-    requestToGoLive.organisationName,
-    permission('go-live-stage:update'),
-    requestToGoLiveOrganisationNameController.post
-  )
-  service.get(
     requestToGoLive.organisationAddress,
     permission('go-live-stage:update'),
     requestToGoLiveOrganisationAddressController.get

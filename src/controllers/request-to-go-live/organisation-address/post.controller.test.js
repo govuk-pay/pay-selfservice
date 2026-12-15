@@ -43,7 +43,7 @@ const getController = function getController(mockServiceService) {
 const errorKeysAndMessage = {
   errorName: {
     key: 'merchant-name',
-    text: 'Enter a name',
+    text: 'Enter an organisation name',
   },
   errorAddressLine1: {
     key: 'address-line1',
@@ -52,6 +52,10 @@ const errorKeysAndMessage = {
   errorAddressCity: {
     key: 'address-city',
     text: 'Enter a town or city',
+  },
+  errorAddressCountry: {
+    key: 'address-country',
+    text: 'Select a country',
   },
   errorAddressPostcode: {
     key: 'address-postcode',
@@ -68,6 +72,7 @@ const errorKeysAndMessage = {
 }
 
 const serviceExternalId = 'abc123'
+const validName = 'An organisation'
 const validLine1 = 'A building'
 const validLine2 = 'A street'
 const validCity = 'A city'
@@ -119,9 +124,11 @@ describe('organisation address - post controller', () => {
       expect(responseData.args[2]).to.equal('request-to-go-live/organisation-address')
 
       const errors = responseData.args[3].errors
-      expect(Object.keys(errors).length).to.equal(5)
+      expect(Object.keys(errors).length).to.equal(7)
+      expect(errors[errorKeysAndMessage.errorName.key]).to.equal(errorKeysAndMessage.errorName.text)
       expect(errors[errorKeysAndMessage.errorAddressLine1.key]).to.equal(errorKeysAndMessage.errorAddressLine1.text)
       expect(errors[errorKeysAndMessage.errorAddressCity.key]).to.equal(errorKeysAndMessage.errorAddressCity.text)
+      expect(errors[errorKeysAndMessage.errorAddressCountry.key]).to.equal(errorKeysAndMessage.errorAddressCountry.text)
       expect(errors[errorKeysAndMessage.errorAddressPostcode.key]).to.equal(
         errorKeysAndMessage.errorAddressPostcode.text
       )
@@ -129,6 +136,15 @@ describe('organisation address - post controller', () => {
         errorKeysAndMessage.errorTelephoneNumber.text
       )
       expect(errors[errorKeysAndMessage.errorWebsiteAddress.key]).to.equal(errorKeysAndMessage.errorWebsiteAddress.text)
+    })
+
+    it('should return an error when the organisation name is longer than 100 characters', () => {
+      mockResponse.resetHistory()
+      req.body = { 'merchant-name': 'a'.repeat(101) }
+      controller(req, res, next)
+
+      const errors = mockResponse.getCalls()[0].args[3].errors
+      expect(errors[errorKeysAndMessage.errorName.key]).to.equal('Organisation name must be 100 characters or fewer')
     })
   })
 
@@ -147,6 +163,7 @@ describe('organisation address - post controller', () => {
         },
         service,
         body: {
+          'merchant-name': validName,
           'address-line1': validLine1,
           'address-line2': validLine2,
           'address-city': validCity,
@@ -187,6 +204,11 @@ describe('organisation address - post controller', () => {
 
         it('should update merchant details and go live stage', async function () {
           const expectedUpdateServiceRequest = [
+            {
+              op: 'replace',
+              path: 'merchant_details/name',
+              value: validName,
+            },
             {
               op: 'replace',
               path: 'merchant_details/address_line1',
@@ -241,6 +263,7 @@ describe('organisation address - post controller', () => {
 
         it('should submit empty strings for optional fields left blank', async function () {
           req.body = {
+            'merchant-name': validName,
             'address-line1': validLine1,
             'address-line2': '',
             'address-city': validCity,
@@ -251,6 +274,11 @@ describe('organisation address - post controller', () => {
           }
 
           const expectedUpdateServiceRequest = [
+            {
+              op: 'replace',
+              value: validName,
+              path: 'merchant_details/name',
+            },
             {
               op: 'replace',
               value: validLine1,

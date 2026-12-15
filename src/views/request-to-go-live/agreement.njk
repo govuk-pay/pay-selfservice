@@ -1,8 +1,10 @@
 {% extends "../layout.njk" %}
 {% from "../macro/error-summary.njk" import errorSummary %}
 
+{% set heading = "Read and accept Adyen’s legal terms" if displayAdyenPspAgreement else "Read and accept our legal terms" %}
+
 {% block pageTitle %}
-  Read and accept our legal terms - Request a live account - {{ currentService.name }} - GOV.UK Pay
+  {{ heading }} - Request a live account - {{ currentService.name }} - GOV.UK Pay
 {% endblock %}
 
 {% block mainContent %}
@@ -18,43 +20,15 @@
 
     <span id="request-to-go-live-current-step" class="govuk-caption-l">Step 3 of 3</span>
 
-    <form
-      id="request-to-go-live-agreement-form"
-      method="post"
-      action="{{ formatServicePathsFor(routes.service.requestToGoLive.agreement, currentService.externalId) }}"
-    >
-      <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
-      <fieldset class="govuk-fieldset">
-        <legend class="govuk-fieldset__legend govuk-fieldset__legend--l govuk-!-margin-bottom-6">
-          <h1 class="govuk-fieldset__heading"> Read and accept our legal terms </h1>
-        </legend>
-        <p class="govuk-body"
-          >To use GOV.UK Pay your organisation must accept our legal terms.
-          {% if displayAdyenPspAgreement %}
-            These include the legal terms of Adyen, GOV.UK Pay’s payment service provider.
-          {% elif displayStripePspAgreement %}
-            These include the legal terms of Stripe, GOV.UK Pay’s payment service provider.
-          {% endif %}</p
-        >
-
-        <p class="govuk-body">Download the relevant GOV.UK Pay legal terms for your organisation:</p>
-        <ul class="govuk-list govuk-list--bullet">
-          <li
-            ><a href="/policy/memorandum-of-understanding-for-crown-bodies" class="govuk-link"
-              >Crown body memorandum of understanding</a
-            ></li
-          >
-          <li><a href="/policy/contract-for-non-crown-bodies" class="govuk-link">Non-Crown body contract</a></li>
-        </ul>
-
-        {% if displayAdyenPspAgreement %}
-          {% include './partials/_adyen-legal-terms.njk' %}
-        {% elif displayStripePspAgreement %}
-          {% include './partials/_stripe-legal-terms.njk' %}
-        {% endif %}
-        <p class="govuk-body govuk-!-margin-bottom-6"
-          >These terms are confidential and must not be shared outside your organisation.</p
-        >
+    {% if displayAdyenPspAgreement %}
+    <h1 class="govuk-heading-l">{{ heading }}</h1>
+    {% include './partials/_adyen-legal-terms.njk' %}
+      <form
+        id="request-to-go-live-agreement-form"
+        method="post"
+        action="{{ formatServicePathsFor(routes.service.requestToGoLive.agreement, currentService.externalId) }}"
+      >
+        <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
 
         {{
           govukCheckboxes({
@@ -63,24 +37,82 @@
             fieldset: {
               legend: {
                 text: "Accept legal terms",
-                classes: "govuk-fieldset__legend--s"
+                classes: "govuk-fieldset__legend--m"
               }
             },
             errorMessage: { text: errors['agreement'] } if errors['agreement'] else false,
             items: [
               {
                 value: "accepted_legal_terms",
-                text: "I confirm that I have the legal authority to accept these terms and that the organisation will be bound by them.",
-                label: {
-                  classes: "govuk-!-padding-top-0"
-                }
+                text: "I confirm that I am authorised to accept the legal terms on behalf of my organisation."
               }
             ]
           })
         }}
-      </fieldset>
 
-      {{ govukButton({ text: "Continue" }) }}
-    </form>
+        {{ govukButton({ text: "Accept and continue" }) }}
+      </form>
+    {% else %}
+      <form
+        id="request-to-go-live-agreement-form"
+        method="post"
+        action="{{ formatServicePathsFor(routes.service.requestToGoLive.agreement, currentService.externalId) }}"
+      >
+        <input id="csrf" name="csrfToken" type="hidden" value="{{ csrf }}" />
+        <fieldset class="govuk-fieldset">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--l govuk-!-margin-bottom-6">
+            <h1 class="govuk-fieldset__heading">{{ heading }}</h1>
+          </legend>
+          <p class="govuk-body"
+            >To use GOV.UK Pay your organisation must accept our legal terms.
+            {% if displayStripePspAgreement %}
+              These include the legal terms of Stripe, GOV.UK Pay’s payment service provider.
+            {% endif %}</p
+          >
+
+          <p class="govuk-body">Download the relevant GOV.UK Pay legal terms for your organisation:</p>
+          <ul class="govuk-list govuk-list--bullet">
+            <li
+              ><a href="/policy/memorandum-of-understanding-for-crown-bodies" class="govuk-link"
+                >Crown body memorandum of understanding</a
+              ></li
+            >
+            <li><a href="/policy/contract-for-non-crown-bodies" class="govuk-link">Non-Crown body contract</a></li>
+          </ul>
+
+          {% if displayStripePspAgreement %}
+            {% include './partials/_stripe-legal-terms.njk' %}
+          {% endif %}
+          <p class="govuk-body govuk-!-margin-bottom-6"
+            >These terms are confidential and must not be shared outside your organisation.</p
+          >
+
+          {{
+            govukCheckboxes({
+              idPrefix: "agreement",
+              name: "agreement",
+              fieldset: {
+                legend: {
+                  text: "Accept legal terms",
+                  classes: "govuk-fieldset__legend--s"
+                }
+              },
+              errorMessage: { text: errors['agreement'] } if errors['agreement'] else false,
+              items: [
+                {
+                  value: "accepted_legal_terms",
+                  text: "I confirm that I have the legal authority to accept these terms and that the organisation will be bound by them.",
+                  label: {
+                    classes: "govuk-!-padding-top-0"
+                  }
+                }
+              ]
+            })
+          }}
+        </fieldset>
+
+        {{ govukButton({ text: "Continue" }) }}
+      </form>
+    {% endif %}
   </div>
 {% endblock %}
