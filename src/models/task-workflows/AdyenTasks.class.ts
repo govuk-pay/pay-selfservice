@@ -95,7 +95,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.bankDetails.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -116,7 +118,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.responsiblePerson.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -137,7 +141,9 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    const canStart = accountSetup.tasks.legalTerms.status === 'COMPLETED'
+    const canStart = gatewayAccount.providerSwitchEnabled
+      ? accountSetup.tasks.legalTerms.status === 'COMPLETED'
+      : accountSetup.tasks.organisationDetails.status === 'COMPLETED'
     const status = AdyenTask.checkStatus(accountSetup.tasks.director.status === 'COMPLETED', canStart)
 
     return new AdyenTask(
@@ -158,11 +164,11 @@ class AdyenTask extends Task {
     accountSetup: AdyenAccountSetup,
     switchingCredentialId: string
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const canStart = Object.values(accountSetup.tasks).every((task) => task.status === 'COMPLETED')
-
-    // TODO update to be dynamic when connector tasks are updated - all others should be completed
-    const status = AdyenTask.checkStatus(false, true)
+    const onboardingTasks = Object.fromEntries(
+      Object.entries(accountSetup.tasks).filter(([taskName]) => taskName !== 'legalTerms')
+    )
+    const canStart = Object.values(onboardingTasks).every((task) => task.status === 'COMPLETED')
+    const status = AdyenTask.checkStatus(false, canStart)
 
     return new AdyenTask(
       'Bank statement descriptors for your service',

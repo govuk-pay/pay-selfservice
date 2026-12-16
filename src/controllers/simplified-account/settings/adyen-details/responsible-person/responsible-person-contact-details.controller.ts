@@ -7,26 +7,43 @@ import { validationResult } from 'express-validator'
 import { formatValidationErrors } from '@utils/simplified-account/format'
 import { ADYEN_RESPONSIBLE_PERSON_CONTACT_DETAILS_VALIDATIONS } from '@utils/simplified-account/validation/adyen/adyen-responsible-person-contact-details.schema'
 
+function getCredentialId(req: ServiceRequest<unknown>) {
+  const { account } = req
+  const isProviderSwitchEnabled = account.providerSwitchEnabled
+  const credentialId = isProviderSwitchEnabled
+    ? account.getSwitchingCredential().externalId
+    : account.getCurrentCredential()?.externalId
+
+  return credentialId!
+}
+
 function getBackLink(req: ServiceRequest<unknown>) {
-  const switchingCredentialId = req.account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const backPath =
     req.query[FROM_REVIEW_QUERY_PARAM] === 'true'
       ? paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers
       : paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.address
 
-  return formatServiceAndAccountPathsFor(backPath, req.service.externalId, req.account.type, switchingCredentialId)
+  return formatServiceAndAccountPathsFor(backPath, req.service.externalId, req.account.type, credentialId)
 }
 
 function get(req: ServiceRequest, res: ServiceResponse) {
   const currentSession = ResponsiblePersonSession.extract(req)
-  if (currentSession.isEmpty()) {
-    return res.redirect(
-      formatServiceAndAccountPathsFor(
+
+  const adyenIndexLink = req.account.providerSwitchEnabled
+    ? formatServiceAndAccountPathsFor(
         paths.simplifiedAccount.settings.switchPsp.switchToAdyen.index,
         req.service.externalId,
         req.account.type
       )
-    )
+    : formatServiceAndAccountPathsFor(
+        paths.simplifiedAccount.settings.adyenDetails.index,
+        req.service.externalId,
+        req.account.type
+      )
+
+  if (currentSession.isEmpty()) {
+    return res.redirect(adyenIndexLink)
   }
 
   const contact = {
@@ -46,8 +63,7 @@ interface ResponsiblePersonContactDetailsBody {
 }
 
 async function post(req: ServiceRequest<ResponsiblePersonContactDetailsBody>, res: ServiceResponse) {
-  const { account } = req
-  const switchingCredentialId = account.getSwitchingCredential().externalId
+  const credentialId = getCredentialId(req)
   const currentSession = ResponsiblePersonSession.extract(req)
 
   for (const validation of ADYEN_RESPONSIBLE_PERSON_CONTACT_DETAILS_VALIDATIONS) {
@@ -81,7 +97,7 @@ async function post(req: ServiceRequest<ResponsiblePersonContactDetailsBody>, re
       paths.simplifiedAccount.settings.adyenDetails.responsiblePerson.checkYourAnswers,
       req.service.externalId,
       req.account.type,
-      switchingCredentialId
+      credentialId
     )
   )
 }

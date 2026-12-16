@@ -309,6 +309,7 @@ module.exports = {
       },
       adyenDetails: {
         index: '/settings/adyen-details/',
+        confirmation: '/settings/adyen-details/confirmation',
         responsiblePerson: {
           index: '/settings/adyen-details/:credentialId/responsible-person/details',
           address: '/settings/adyen-details/:credentialId/responsible-person/address',
@@ -380,6 +381,7 @@ module.exports = {
     create: {
       index: '/services/create',
       selectOrgType: '/services/create/select-org-type',
+      pause: '/services/create/pause',
     },
   },
   index: '/',

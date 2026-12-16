@@ -64,12 +64,16 @@ describe('Add a new service', () => {
       cy.get('button').contains('Continue').click()
 
       cy.title().should('eq', 'Select your organisation type - GOV.UK Pay')
+      cy.log('should display the notifucation banner about the pause in onboarding new stripe services')
+      cy.get('.govuk-notification-banner__heading').contains(
+        'Local authorities, armed forces and police organisations won’t be able to make a new service live between 18 December and the week starting 18 January'
+      )
 
       cy.get('input#org-type-central').click()
       cy.get('button').contains('Create service').click()
 
       cy.title().should('contain', 'Dashboard')
-      cy.get('.system-messages').contains("We’ve created your service")
+      cy.get('.system-messages').contains('We’ve created your service')
     })
 
     it('should show the loading spinner when the submit button is clicked', () => {
@@ -185,7 +189,7 @@ describe('Add a new service', () => {
       cy.get('button').contains('Create service').click()
 
       cy.title().should('contain', 'Dashboard')
-      cy.get('.system-messages').contains("We’ve created your service")
+      cy.get('.system-messages').contains('We’ve created your service')
     })
   })
 })
