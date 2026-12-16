@@ -343,7 +343,7 @@ describe('organisation address - post controller', () => {
           sinon.assert.notCalled(mockUpdateService)
           sinon.assert.notCalled(res.redirect)
           const errors = mockResponse.getCalls()[0].args[3].errors
-          expect(errors).to.deep.equal({ url: 'Enter a valid website address' })
+          expect(errors).to.deep.equal({ url: 'Website address must start with https' })
         })
       })
 
