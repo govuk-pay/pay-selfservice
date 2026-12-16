@@ -1,5 +1,6 @@
 {% extends "../layout.njk" %}
 {% from "macro/error-summary.njk" import errorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "macro/spinner.njk" import spinner %}
 
 {% block pageTitle %}
@@ -20,6 +21,25 @@
     {{
       errorSummary ({
         errors: errors
+      })
+    }}
+
+
+    {% set bannerHtml %}
+      <p class="govuk-notification-banner__heading">
+        Local authorities, armed forces and police organisations won’t be able to make a new service live between 18
+        December and the week starting 18 January
+      </p>
+      <p class="govuk-body">
+        We’re pausing onboarding of new services for these organisations because GOV.UK Pay is moving to a new payment
+        service provider. Services which are already live won’t be affected. Central goverment, NHS and ALB
+        organisastions can still make new services live.
+      </p>
+    {% endset %}
+
+    {{
+      govukNotificationBanner({
+        html: bannerHtml
       })
     }}
 
@@ -45,9 +65,6 @@
             {
               value: "local",
               html: "<h3 class=\"govuk-heading-s govuk-!-margin-bottom-0\">Local authority, armed forces or police</h3>",
-              hint: {
-              text: 'We use Stripe for card payments. Creating a Stripe service takes up to 10 seconds'
-            },
               id: "org-type-local"
             },
             {
