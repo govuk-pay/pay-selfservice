@@ -332,6 +332,21 @@ describe('organisation address - post controller', () => {
         })
       })
 
+      describe('website address uses http', () => {
+        it('should return an error and not update the service', async function () {
+          const mockUpdateService = sinon.spy(() => Promise.resolve(updatedService))
+          const controller = getController({ updateService: mockUpdateService })
+          mockResponse.resetHistory()
+
+          await controller({ ...req, body: { ...req.body, url: 'http://www.example.com' } }, res, next)
+
+          sinon.assert.notCalled(mockUpdateService)
+          sinon.assert.notCalled(res.redirect)
+          const errors = mockResponse.getCalls()[0].args[3].errors
+          expect(errors).to.deep.equal({ url: 'Enter a valid website address' })
+        })
+      })
+
       describe('error updating service', () => {
         it('should call next with error', async function () {
           const err = new Error('an error')

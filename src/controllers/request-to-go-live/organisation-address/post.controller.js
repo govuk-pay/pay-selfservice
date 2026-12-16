@@ -90,13 +90,15 @@ function normaliseForm(formBody) {
 }
 
 function validateURLWithTracking(url) {
-  const result = validateUrl(url)
+  let result = validateUrl(url)
+  if (result.valid && !url.toLowerCase().startsWith('https://')) {
+    result = { valid: false, message: 'Website address must start with https' }
+  }
   if (!result.valid) {
     logger.info('Blocked provided URL', { url })
   }
   return result
 }
-
 function validateForm(form) {
   const errors = validationRulesWithTelAndUrl.reduce((errors, validationRule) => {
     const value = form[validationRule.field]
