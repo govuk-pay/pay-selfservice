@@ -47,7 +47,6 @@ const inviteValidationController = require('./controllers/invite-validation.cont
 const twoFactorAuthController = require('./controllers/user/two-factor-auth')
 const feedbackController = require('./controllers/feedback')
 const requestToGoLiveIndexController = require('./controllers/request-to-go-live/index')
-const requestToGoLiveOrganisationNameController = require('./controllers/request-to-go-live/organisation-name')
 const requestToGoLiveOrganisationAddressController = require('./controllers/request-to-go-live/organisation-address')
 const requestToGoLiveChooseHowToProcessPaymentsController = require('./controllers/request-to-go-live/choose-how-to-process-payments')
 const requestToGoLiveChooseTakesPaymentsOverPhoneController = require('./controllers/request-to-go-live/choose-takes-payments-over-phone')
@@ -295,16 +294,6 @@ module.exports.bind = function (app) {
     requestToGoLiveIndexController.get
   )
   service.post(requestToGoLive.index, permission('go-live-stage:update'), requestToGoLiveIndexController.post)
-  service.get(
-    requestToGoLive.organisationName,
-    permission('go-live-stage:update'),
-    requestToGoLiveOrganisationNameController.get
-  )
-  service.post(
-    requestToGoLive.organisationName,
-    permission('go-live-stage:update'),
-    requestToGoLiveOrganisationNameController.post
-  )
   service.get(
     requestToGoLive.organisationAddress,
     permission('go-live-stage:update'),

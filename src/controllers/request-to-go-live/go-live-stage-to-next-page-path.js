@@ -4,7 +4,7 @@ const goLiveStage = require('@models/constants/go-live-stage')
 const { requestToGoLive } = require('../../paths').service
 
 const goLiveStageToNextPagePathMap = {}
-goLiveStageToNextPagePathMap[goLiveStage.NOT_STARTED] = requestToGoLive.organisationName
+goLiveStageToNextPagePathMap[goLiveStage.NOT_STARTED] = requestToGoLive.organisationAddress
 goLiveStageToNextPagePathMap[goLiveStage.ENTERED_ORGANISATION_NAME] = requestToGoLive.organisationAddress
 goLiveStageToNextPagePathMap[goLiveStage.ENTERED_ORGANISATION_ADDRESS] = requestToGoLive.chooseHowToProcessPayments
 goLiveStageToNextPagePathMap[goLiveStage.CHOSEN_PSP_ADYEN] = requestToGoLive.agreement

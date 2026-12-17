@@ -123,31 +123,40 @@ describe('Request to go live: agreement', () => {
   })
 
   describe('Adyen has been chosen as the PSP and service feature is enabled', () => {
-    it('should display "Read and accept our legal terms" page when in CHOSEN_PSP_ADYEN', () => {
+    it('should display "Read and accept Adyen’s legal terms" page when in CHOSEN_PSP_ADYEN', () => {
       utils.setupGetUserAndGatewayAccountStubs(utils.buildServiceRoleForGoLiveStage('CHOSEN_PSP_ADYEN', true))
       cy.visit(requestToGoLiveAgreementUrl)
 
-      cy.get('h1').should('contain', 'Read and accept our legal terms')
+      cy.title().should('contain', 'Read and accept Adyen’s legal terms')
+      cy.get('h1').should('contain', 'Read and accept Adyen’s legal terms')
 
-      cy.get('fieldset').should(
+      cy.get('main').should(
         'contain',
-        'These include the legal terms of Adyen, GOV.UK Pay’s payment service provider.'
+        'Your organisation must accept Adyen’s legal terms before it can use Adyen to process payments through GOV.UK Pay.'
       )
-      cy.get('fieldset').should(
+      cy.get('ul.govuk-list>li').eq(0).should('contain', 'Agreement for Crown and non-Crown Bodies (Adyen only)')
+      cy.get('ul.govuk-list>li').eq(1).should('contain', 'Agreement: Schedule 7 (Adyen)')
+      cy.get('main').should('contain', 'You can open or download both documents before continuing.')
+      cy.get('main').should(
         'contain',
-        'You must also accept Adyen’s legal terms: Adyen Connected Account Agreement.'
+        'If you are not authorised to accept the agreement, ask an authorised person to complete this task.'
       )
-      cy.get('ul.govuk-list>li').eq(0).should('contain', 'Crown body memorandum of understanding')
-      cy.get('ul.govuk-list>li').eq(1).should('contain', 'Non-Crown body contract')
+      cy.get('main').should('not.contain', 'Crown body memorandum of understanding')
+      cy.get('main').should('not.contain', 'These terms are confidential')
 
-      cy.get('#request-to-go-live-current-step').should('exist')
+      cy.get('#request-to-go-live-current-step').should('contain', 'Step 3 of 3')
       cy.get('#request-to-go-live-agreement-form').should('exist')
 
+      cy.get('legend').should('contain', 'Accept legal terms')
       cy.get('#agreement').should('exist')
       cy.get('#agreement').should('not.be.checked')
+      cy.get('label[for="agreement"]').should(
+        'contain',
+        'I confirm that I am authorised to accept the legal terms on behalf of my organisation.'
+      )
 
       cy.get('#request-to-go-live-agreement-form > button').should('exist')
-      cy.get('#request-to-go-live-agreement-form > button').should('contain', 'Continue')
+      cy.get('#request-to-go-live-agreement-form > button').should('contain', 'Accept and continue')
 
       cy.log('Check that an error is displayed when checkbox is not checked')
       cy.get('#request-to-go-live-agreement-form > button').click()
@@ -164,6 +173,9 @@ describe('Request to go live: agreement', () => {
         .within(() => {
           cy.get('.govuk-error-message').should('contain', 'You need to accept our legal terms to continue')
         })
+
+      cy.log('Check the Adyen version of the page is still shown after the error')
+      cy.get('h1').should('contain', 'Read and accept Adyen’s legal terms')
 
       cy.task('clearStubs')
       cy.task('setupStubs', [
