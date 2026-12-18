@@ -192,4 +192,32 @@ describe('Add a new service', () => {
       cy.get('.system-messages').contains('We’ve created your service')
     })
   })
+
+  // TEMP - Stripe onboarding pause, to be update once we have Adyen onboarding
+  describe('Add a new service for a local authority during the onboarding pause', () => {
+    it('should redirect the user to the pause onboarding page', () => {
+      cy.task('setupStubs', [
+        userStubs.getUserSuccess({
+          userExternalId: authenticatedUserId,
+        }),
+      ])
+
+      cy.setEncryptedCookies(authenticatedUserId)
+
+      cy.visit('/services/create')
+
+      cy.title().should('eq', 'Service name - GOV.UK Pay')
+      cy.get('#checkbox-service-name-cy').should('have.attr', 'aria-expanded', 'false')
+
+      cy.get('input#service-name').type(newServiceName)
+      cy.get('button').contains('Continue').click()
+
+      cy.title().should('eq', 'Select your organisation type - GOV.UK Pay')
+
+      cy.get('input#org-type-local').click()
+      cy.get('button').contains('Create service').click()
+
+      cy.location('pathname').should('eq', '/services/create/pause')
+    })
+  })
 })
