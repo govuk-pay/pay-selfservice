@@ -101,6 +101,49 @@ describe('Error handler middleware', () => {
     sinon.assert.calledWithMatch(res.render, 'error', expectedMessage)
   })
 
+  describe('Errors with 400 status', () => {
+    it('should render error page with status code 400 if error is SyntaxError and statusCode is 400', () => {
+      const messageText = 'Unexpected token \'t\', "test" is not valid JSON'
+
+      const errorAttributes = {
+        name: 'SyntaxError',
+        statusCode: 400,
+        type: 'entity.parse.failed',
+      }
+
+      const err = Object.assign(new SyntaxError(messageText), errorAttributes)
+
+      const expectedMessage = {
+        message: messageText,
+      }
+      errorHandler(err, req, res, null)
+
+      sinon.assert.notCalled(next)
+      sinon.assert.calledOnce(res.status)
+      sinon.assert.calledWith(res.status, 400)
+      sinon.assert.calledOnce(res.render)
+      sinon.assert.calledWithMatch(res.render, 'error', expectedMessage)
+    })
+
+    it('should render error page with status code 400 when a BadRequestError and status is 400', () => {
+      const errorAttributes = {
+        name: 'BadRequestError',
+        status: 400,
+        type: 'querystring.parse.rangeError',
+      }
+
+      const err = Object.assign(new Error('The input exceeded the depth'), errorAttributes)
+
+      errorHandler(err, req, res, null)
+
+      sinon.assert.notCalled(next)
+      sinon.assert.calledOnce(res.status)
+      sinon.assert.calledWith(res.status, 400)
+      sinon.assert.calledOnce(res.render)
+      sinon.assert.calledWithMatch(res.render, 'error')
+    })
+  })
+
   it('should render error page with status code 500 if error is general handled error', () => {
     const err = new Error('something went wrong')
     errorHandler(err, req, res, null)
@@ -180,6 +223,43 @@ describe('Error handler middleware', () => {
       const expectedMessage = 'ExpiredInviteError handled: Invite has expired. Rendering error page'
       sinon.assert.calledWith(infoLoggerSpy, expectedMessage)
       sinon.assert.notCalled(sentrySpy)
+    })
+
+    describe('Errors with 400 status', () => {
+      it('should log at info level for a SyntaxError with statusCode 400', () => {
+        const messageText = 'Unexpected token \'t\', "test" is not valid JSON'
+        const errorAttributes = {
+          name: 'SyntaxError',
+          statusCode: 400,
+          type: 'entity.parse.failed',
+        }
+
+        const err = Object.assign(new SyntaxError(messageText), errorAttributes)
+
+        errorHandler(err, reqWithSessionData, res, null)
+
+        const expectedMessage = `SyntaxError handled: ${messageText}. Rendering error page`
+        sinon.assert.calledWith(infoLoggerSpy, expectedMessage)
+        sinon.assert.notCalled(sentrySpy)
+      })
+
+      it('should log at info level when a BadRequestError but status is 400', () => {
+        const messageText = 'The input exceeded the depth'
+        const errorAttributes = {
+          name: 'BadRequestError',
+          status: 400,
+          type: 'querystring.parse.rangeError',
+        }
+
+        const err = Object.assign(new Error(messageText), errorAttributes)
+
+        errorHandler(err, reqWithSessionData, res, null)
+
+        const expectedMessage = `${err.name} handled: ${messageText}. Rendering error page`
+
+        sinon.assert.calledWith(infoLoggerSpy, expectedMessage)
+        sinon.assert.notCalled(sentrySpy)
+      })
     })
 
     it('should log at info level for generic Error and send error to Sentry', () => {

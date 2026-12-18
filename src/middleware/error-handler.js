@@ -161,6 +161,11 @@ module.exports = function errorHandler(err, req, res, next) {
     })
   }
 
+  if (err.status === 400 || err.statusCode === 400) {
+    logger.info(`${err.name} handled: ${err.message}. Rendering error page`)
+    return renderErrorView(req, res, err.message, 400)
+  }
+
   if (err instanceof RESTClientError) {
     logger.info(`Unhandled REST client error caught: ${err.message}`, {
       service: err.service,
